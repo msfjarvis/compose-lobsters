@@ -61,6 +61,11 @@ android {
   }
 
   testOptions {
+    backupTests {
+      create("backupTest") {
+        targetVariants.add("fossDebug")
+      }
+    }
     customSuites {
       create("resourceSuite") {
         targetVariants += "fossDebug"

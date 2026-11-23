@@ -7,7 +7,6 @@
 plugins {
   id("dev.msfjarvis.claw.spotless")
   alias(libs.plugins.spotless) apply false
-  alias(libs.plugins.screenshot) apply false
   alias(libs.plugins.android.test) apply false
   alias(libs.plugins.dependencyAnalysis)
   alias(libs.plugins.sort.dependencies)

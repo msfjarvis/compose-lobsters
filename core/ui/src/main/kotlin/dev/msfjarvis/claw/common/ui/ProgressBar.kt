@@ -7,7 +7,7 @@
 package dev.msfjarvis.claw.common.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,6 +16,6 @@ import androidx.compose.ui.Modifier
 @Composable
 fun ProgressBar(modifier: Modifier = Modifier) {
   Box(modifier = modifier, contentAlignment = Alignment.Center) {
-    LinearProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+    LinearWavyProgressIndicator(color = MaterialTheme.colorScheme.secondary)
   }
 }

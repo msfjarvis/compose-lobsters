@@ -58,6 +58,8 @@ class AndroidCommonPlugin : Plugin<Project> {
         resources.excludes.add("**/plugin.properties")
         resources.excludes.add("**/META-INF/AL2.0")
         resources.excludes.add("**/META-INF/LGPL2.1")
+        // JUnit artifacts contain duplicate IDE configuration metadata, not runtime resources.
+        resources.excludes.add("META-INF/junit-platform-configuration-metadata.json")
       }
 
       testOptions.apply {

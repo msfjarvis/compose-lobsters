@@ -14,23 +14,55 @@ appId: dev.msfjarvis.claw.android
       id: "comments_button"
     timeout: 5000
 - waitForAnimationToEnd:
-    timeout: 1000
+    timeout: 10000
 - takeScreenshot: "SavedPosts"
 - tapOn: "Search posts"
 - inputText: "Rust"
-- pressKey: Enter
-- hideKeyboard
-- tapOn: "Verify browser"
+- assertVisible: "Rust"
+# On phones the IME is open; on tablets Back dismisses the docked search.
+# Search is debounced, so no Enter key (and its autocorrection) is needed.
+- runFlow:
+    when:
+      true: ${SCREENSHOT_PROFILE == 'phoneScreenshots'}
+    commands:
+      - hideKeyboard
+- extendedWaitUntil:
+    visible: "Rust"
+    timeout: 10000
+# Search can require the in-app Anubis challenge on a fresh emulator.
+- extendedWaitUntil:
+    visible: "Verify browser|Open comments"
+    timeout: 30000
+- tapOn:
+    text: "Verify browser"
+    optional: true
 - extendedWaitUntil:
     visible: "Open comments"
-    timeout: 8000
+    timeout: 60000
+# On tablets the system IME-dismiss control hides the keyboard without closing
+# docked search. Back would dismiss the search itself.
+- runFlow:
+    when:
+      true: ${SCREENSHOT_PROFILE != 'phoneScreenshots'}
+    commands:
+      - tapOn:
+          point: "5%,97%"
+      - assertVisible: "Rust"
 - waitForAnimationToEnd:
-    timeout: 2000
+    timeout: 10000
 - takeScreenshot: "SearchPage"
 - back
-- back
-- tapOn: "Close search"
-- tapOn: "Close search"
+- runFlow:
+    when:
+      notVisible: "Settings"
+    commands:
+      - back
+- tapOn:
+    text: "Close search"
+    optional: true
+- tapOn:
+    text: "Close search"
+    optional: true
 - tapOn: "Settings"
 - waitForAnimationToEnd:
     timeout: 2000

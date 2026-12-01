@@ -1,5 +1,5 @@
 #! /usr/bin/env nix-shell
-#! nix-shell -i bash -p imagemagick libwebp oxipng
+#! nix-shell -i bash -p imagemagick libwebp
 # shellcheck shell=bash
 
 set -euo pipefail
@@ -46,10 +46,9 @@ function run_maestro_flow() {
 }
 
 function generate_grid() {
-  local MONTAGE_INPUT OUTPUT_FILE START_NUMBER DEVICE_DIMENSIONS
+  local MONTAGE_INPUT OUTPUT_FILE DEVICE_DIMENSIONS
   MONTAGE_INPUT="$(mktemp)"
   OUTPUT_FILE="${1:?}"
-  START_NUMBER="${2:?}"
   # Get device screen dimensions dynamically
   DEVICE_DIMENSIONS="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+')"
   # Run the Maestro flow to generate the screenshots
@@ -63,7 +62,7 @@ function generate_grid() {
     "${SCREENSHOT_DIR}"/SearchPage.png \
     "${SCREENSHOT_DIR}"/SettingsPage.png \
     "${SCREENSHOT_DIR}"/TagFiltering.png \
-    >> "${MONTAGE_INPUT}"
+    >>"${MONTAGE_INPUT}"
 
   # Use imagemagick to stitch the screenshots in a grid
   # Dimensions are dynamically retrieved from connected device
@@ -77,23 +76,12 @@ function generate_grid() {
   # Remove the now-useless PNG and montage input text
   rm "${OUTPUT_FILE}.png" "${MONTAGE_INPUT}"
 
-  local FASTLANE_SCREENSHOTS="${SCRIPT_DIR}"/../fastlane/metadata/android/en-US/images/phoneScreenshots
-  local COUNTER="${START_NUMBER}"
-  for screenshot in HottestPosts CommentsPage SavedPosts SearchPage SettingsPage TagFiltering; do
-    if [[ -f "${SCREENSHOT_DIR}/${screenshot}.png" ]]; then
-      cp "${SCREENSHOT_DIR}/${screenshot}.png" "${FASTLANE_SCREENSHOTS}/$(printf '%02d' "${COUNTER}").png"
-      ((COUNTER++))
-    fi
-  done
-
-  # Optimize all PNGs to keep in-repo size low without sacrificing quality
-  oxipng -o 4 --strip safe --alpha -p -t 3 -r "${FASTLANE_SCREENSHOTS}/"
 }
 
 adb shell "cmd uimode night no"
 
-generate_grid "${SCRIPT_DIR}"/../.github/readme_feature_light 1
+generate_grid "${SCRIPT_DIR}"/../.github/readme_feature_light
 
 adb shell "cmd uimode night yes"
 
-generate_grid "${SCRIPT_DIR}"/../.github/readme_feature_dark 7
+generate_grid "${SCRIPT_DIR}"/../.github/readme_feature_dark

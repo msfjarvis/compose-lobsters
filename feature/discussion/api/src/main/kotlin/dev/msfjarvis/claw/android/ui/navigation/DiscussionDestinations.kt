@@ -8,6 +8,7 @@ package dev.msfjarvis.claw.android.ui.navigation
 
 import android.os.Parcelable
 import androidx.navigation3.runtime.NavKey
+import dev.msfjarvis.claw.navigation.api.DetailPaneDestination
 import dev.msfjarvis.claw.navigation.api.NonStackable
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
@@ -30,7 +31,7 @@ data class Comments(
   val postId: String,
   val commentsUrl: String,
   val header: CommentsHeaderData? = null,
-) : NavKey, Parcelable, NonStackable {
+) : NavKey, Parcelable, NonStackable, DetailPaneDestination {
   override fun isSameStackEntry(other: NavKey): Boolean =
     other is Comments && postId == other.postId
 }

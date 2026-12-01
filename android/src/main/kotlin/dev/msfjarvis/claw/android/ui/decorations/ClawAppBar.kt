@@ -70,7 +70,8 @@ fun ClawAppBar(
   onSearch: (String) -> Unit,
   modifier: Modifier = Modifier,
   useDockedSearch: Boolean = false,
-  onCloseDetail: (() -> Unit)? = null,
+  onBackPane: (() -> Unit)? = null,
+  onNavigateBack: (() -> Unit)? = null,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   when {
@@ -78,7 +79,12 @@ fun ClawAppBar(
       TopAppBar(
         modifier = modifier.shadow(8.dp),
         navigationIcon = {
-          IconButton(onClick = { if (popBackStack() == null) activity?.finish() }) {
+          IconButton(
+            onClick = {
+              if (onNavigateBack != null) onNavigateBack()
+              else if (popBackStack() == null) activity?.finish()
+            }
+          ) {
             Icon(
               imageVector = Icons.AutoMirrored.Filled.ArrowBack,
               contentDescription = stringResource(R.string.go_back_to_previous_screen),
@@ -174,24 +180,25 @@ fun ClawAppBar(
       TopAppBar(
         modifier = modifier.shadow(8.dp),
         navigationIcon = {
-          Icon(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-            contentDescription = stringResource(R.string.the_app_icon_for_claw),
-            modifier = Modifier.size(48.dp),
-          )
+          if (onBackPane != null) {
+            IconButton(onClick = onBackPane) {
+              Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.go_back_to_previous_screen),
+              )
+            }
+          } else {
+            Icon(
+              painter = painterResource(id = R.drawable.ic_launcher_foreground),
+              contentDescription = stringResource(R.string.the_app_icon_for_claw),
+              modifier = Modifier.size(48.dp),
+            )
+          }
         },
         title = {
           Text(text = stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
         },
         actions = {
-          if (onCloseDetail != null) {
-            IconButton(onClick = onCloseDetail) {
-              Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.close_detail),
-              )
-            }
-          }
           IconButton(onClick = onStartSearch) {
             Icon(
               imageVector = Icons.Filled.Search,

@@ -8,7 +8,11 @@ package dev.msfjarvis.claw.android.ui.navigation
 
 import android.os.Parcelable
 import androidx.navigation3.runtime.NavKey
+import dev.msfjarvis.claw.navigation.api.BackPaneDestination
+import dev.msfjarvis.claw.navigation.api.DetailPaneDestination
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
-@Parcelize @Serializable data object Settings : NavKey, Parcelable
+@Parcelize
+@Serializable
+data object Settings : NavKey, Parcelable, DetailPaneDestination, BackPaneDestination

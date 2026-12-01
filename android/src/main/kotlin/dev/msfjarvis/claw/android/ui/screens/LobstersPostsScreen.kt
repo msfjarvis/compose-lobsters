@@ -13,6 +13,7 @@ import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
@@ -34,9 +35,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldDestinationItem
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth
 import androidx.compose.material3.adaptive.layout.calculateThreePaneScaffoldValue
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
@@ -104,6 +107,8 @@ import dev.msfjarvis.claw.feature.settings.impl.navigation.settingsNavigationEnt
 import dev.msfjarvis.claw.feature.tags.impl.TagFilterViewModel
 import dev.msfjarvis.claw.feature.tags.impl.TagList
 import dev.msfjarvis.claw.model.UIPost
+import dev.msfjarvis.claw.navigation.api.BackPaneDestination
+import dev.msfjarvis.claw.navigation.api.DetailPaneDestination
 import dev.msfjarvis.claw.navigation.api.NavigationEntryContributor
 import dev.msfjarvis.claw.navigation.api.TopLevelDestination
 import dev.msfjarvis.claw.navigation.impl.BackStackNavigator
@@ -141,14 +146,18 @@ fun LobstersPostsScreen(
 
   val libraries by produceLibraries()
   val backStack = rememberNavBackStack(Hottest)
+  val directive =
+    calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(currentWindowAdaptiveInfoV2())
   val listDetailStrategy =
     rememberListDetailSceneStrategy<NavKey>(
-      backNavigationBehavior = BackNavigationBehavior.PopLatest
+      backNavigationBehavior = BackNavigationBehavior.PopLatest,
+      directive = directive,
     )
 
   // region Pain
   val context = LocalContext.current
   val activity = LocalActivity.current
+  val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
   val hottestListState = rememberLazyListState()
   val newestListState = rememberLazyListState()
   val savedListState = rememberLazyListState()
@@ -211,7 +220,7 @@ fun LobstersPostsScreen(
           val role =
             when (key) {
               is TopLevelDestination -> ListDetailPaneScaffoldRole.List
-              is Comments -> ListDetailPaneScaffoldRole.Detail
+              is DetailPaneDestination -> ListDetailPaneScaffoldRole.Detail
               else -> ListDetailPaneScaffoldRole.Extra
             }
           ThreePaneScaffoldDestinationItem(pane = role, contentKey = key)
@@ -370,11 +379,15 @@ fun LobstersPostsScreen(
         activity = activity,
         isTopLevelVisible = isTopLevelSceneVisible,
         useDockedSearch = navigationType == ClawNavigationType.NAVIGATION_RAIL,
-        onCloseDetail =
-          if (isTopLevelSceneVisible && !currentDestinationIsTopLevel) {
-            { popBackStack(backStack) }
-          } else {
-            null
+        onBackPane =
+          when {
+            !isTopLevelSceneVisible || currentDestinationIsTopLevel -> null
+            currentDestination is BackPaneDestination -> {
+              { backDispatcher?.onBackPressed() }
+            }
+            else -> {
+              { popBackStack(backStack) }
+            }
           },
         mode =
           if (currentDestinationIsTopLevel && isSearchActive) {
@@ -384,6 +397,7 @@ fun LobstersPostsScreen(
           },
         navigateTo = { destination -> navigateToDestination(destination, false) },
         popBackStack = { popBackStack(backStack) },
+        onNavigateBack = { backDispatcher?.onBackPressed() },
         onStartSearch = startSearch,
         onDismissSearch = dismissSearch,
         onQueryChange = searchViewModel::updateQuery,
@@ -507,7 +521,7 @@ fun LobstersPostsScreen(
                 },
               ),
               settingsNavigationEntryContributor(
-                metadata = ListDetailSceneStrategy.extraPane(),
+                metadata = ListDetailSceneStrategy.detailPane(),
                 contentPadding = contentPadding,
                 openLibrariesScreen = { navigateToDestination(AboutLibraries, false) },
                 openRepository = {
@@ -542,7 +556,7 @@ fun LobstersPostsScreen(
                 metadata = ListDetailSceneStrategy.extraPane(),
               ),
               NavigationEntryContributor {
-                entry<TagFiltering> {
+                entry<TagFiltering>(metadata = ListDetailSceneStrategy.extraPane()) {
                   TagList(
                     popBackStack = { popBackStack(backStack) },
                     contentPadding = contentPadding,

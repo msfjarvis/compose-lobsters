@@ -15,6 +15,7 @@ plugins {
 android { namespace = "dev.msfjarvis.claw.feature.tags.api" }
 
 dependencies {
+  api(projects.core.navigation.api)
   api(projects.model)
   api(libs.androidx.navigation3.runtime)
   api(libs.kotlinx.serialization.core)

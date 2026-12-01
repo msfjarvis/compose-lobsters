@@ -12,6 +12,12 @@ import androidx.navigation3.runtime.NavKey
 /** Marks a destination that resets navigation to the application's root destination. */
 interface TopLevelDestination
 
+/** Marks a destination displayed in the detail pane of a list-detail scene. */
+interface DetailPaneDestination
+
+/** Marks a pane whose toolbar affordance navigates back rather than closing a detail. */
+interface BackPaneDestination
+
 /** Marks a destination whose existing instance is replaced during ordinary navigation. */
 interface NonStackable {
   fun isSameDestination(other: NavKey): Boolean =

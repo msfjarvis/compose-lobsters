@@ -63,6 +63,27 @@ android {
   }
 
   testOptions {
+    customSuites {
+      create("resourceSuite") {
+        targetVariants += "fossDebug"
+        hostJar {
+          enableAndroidResources = true
+          dependencies {
+            implementation("org.junit.jupiter:junit-jupiter-api:${libs.versions.junit.get()}")
+          }
+        }
+        useJunitEngine {
+          includeEngines += "junit-jupiter"
+          enginesDependencies.add(
+            "org.junit.jupiter:junit-jupiter-engine:${libs.versions.junit.get()}"
+          )
+          enginesDependencies.add(
+            "org.junit.platform:junit-platform-launcher:${libs.versions.junit.get()}"
+          )
+        }
+        targets { create("default") }
+      }
+    }
     // Compose Preview runfiles need Android resources on the unit-test runtime classpath.
     unitTests.isIncludeAndroidResources = true
   }

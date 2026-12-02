@@ -23,7 +23,7 @@ import com.android.tools.screenshot.PreviewTest
 
 @PreviewTest
 @Preview(name = "Light LTR", widthDp = 320)
-@Preview(name = "Narrow font 2", widthDp = 160, heightDp = 3200, fontScale = 2f)
+@Preview(name = "Narrow font 2", widthDp = 160, heightDp = 3000, fontScale = 2f)
 @Composable
 private fun HtmlListsLight() {
   ListPreviewContent(dark = false)

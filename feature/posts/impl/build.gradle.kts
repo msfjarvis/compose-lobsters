@@ -18,6 +18,9 @@ plugins {
 android {
   namespace = "dev.msfjarvis.claw.feature.posts.impl"
   androidResources.enable = true
+  testOptions.screenshotTests.named("previewTest") {
+    dependencies { implementation(libs.coil3.compose) }
+  }
 }
 
 dependencies {
@@ -57,8 +60,6 @@ dependencies {
   implementation(libs.kotlinx.datetime)
   implementation(libs.okhttp.core)
   implementation(libs.swipe)
-
-  screenshotTestImplementation(libs.coil3.compose)
 
   testImplementation(libs.kotlinx.coroutines.test)
 

@@ -24,7 +24,6 @@ plugins {
   alias(libs.plugins.modulegraphassert)
   alias(libs.plugins.baselineprofile)
   alias(libs.plugins.licensee)
-  alias(libs.plugins.screenshot)
   alias(libs.plugins.kotlin.composeCompiler)
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.dependencyAnalysis)
@@ -51,7 +50,6 @@ android {
   defaultConfig.applicationId = "dev.msfjarvis.claw.android"
   defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   buildFeatures.compose = true
-  experimentalProperties["android.experimental.enableScreenshotTest"] = true
 
   buildTypes {
     create("internal") {
@@ -63,6 +61,35 @@ android {
   }
 
   testOptions {
+    customSuites {
+      create("resourceSuite") {
+        targetVariants += "fossDebug"
+        hostJar {
+          enableAndroidResources = true
+          dependencies {
+            implementation("org.junit.jupiter:junit-jupiter-api:${libs.versions.junit.get()}")
+          }
+        }
+        useJunitEngine {
+          includeEngines += "junit-jupiter"
+          enginesDependencies.add(
+            "org.junit.jupiter:junit-jupiter-engine:${libs.versions.junit.get()}"
+          )
+          enginesDependencies.add(
+            "org.junit.platform:junit-platform-launcher:${libs.versions.junit.get()}"
+          )
+        }
+        targets { create("default") }
+      }
+    }
+    screenshotTests.create("previewTest") {
+      engineVersion = libs.versions.screenshot.get()
+      targetVariants.add("fossDebug")
+      dependencies {
+        implementation(libs.androidx.compose.ui.tooling)
+        implementation(libs.screenshot.validation.api)
+      }
+    }
     // Compose Preview runfiles need Android resources on the unit-test runtime classpath.
     unitTests.isIncludeAndroidResources = true
   }
@@ -198,9 +225,6 @@ dependencies {
   implementation(libs.unfurl)
 
   debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-  screenshotTestImplementation(libs.androidx.compose.ui.tooling)
-  screenshotTestImplementation(libs.screenshot.validation.api)
 
   runtimeOnly(libs.androidx.profileinstaller)
 

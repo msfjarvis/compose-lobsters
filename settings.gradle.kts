@@ -51,7 +51,21 @@ pluginManagement {
   }
 }
 
-plugins { id("com.gradle.develocity") version "4.6.1" }
+plugins {
+  // Remember to bump in libs.versions.toml!
+  id("com.android.settings") version "9.6.0-alpha07"
+  id("com.gradle.develocity") version "4.6.1"
+}
+
+android {
+  // Remember to bump in libs.versions.toml!
+  kotlinGradlePluginVersion = "2.5.0"
+  compileSdk {
+    version = release(37) { minorApiLevel = 2 }
+  }
+  minSdk { version = release(28) }
+  targetSdk { version = release(37) }
+}
 
 develocity {
   buildScan {

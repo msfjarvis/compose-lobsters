@@ -39,18 +39,6 @@ class AndroidCommonPlugin : Plugin<Project> {
     project.configureSlimTests()
     project.pluginManager.apply(AndroidCacheFixPlugin::class)
     project.extensions.configure<CommonExtension> {
-      compileSdk {
-        version =
-          release(COMPILE_SDK) {
-            minorApiLevel = COMPILE_SDK_MINOR
-          }
-      }
-      defaultConfig.apply {
-        // Required by Metro, I don't care for this to be more broadly usable at the expense of my
-        // personal development experience.
-        minSdk = 28
-      }
-
       packaging.apply {
         resources.excludes.add("**/*.version")
         resources.excludes.add("**/*.txt")

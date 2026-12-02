@@ -54,7 +54,7 @@ jobs:
         '
 
     - name: Run unit tests
-      run: ./gradlew --no-configuration-cache --stacktrace :build-logic:check check validateDebugScreenshotTest -PslimTests
+      run: ./gradlew --no-configuration-cache --stacktrace :build-logic:check check testDebugPreviewTestDefaultTestSuite :android:testFossDebugPreviewTestDefaultTestSuite -PslimTests
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

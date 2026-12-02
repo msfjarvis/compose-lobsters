@@ -17,7 +17,12 @@ plugins {
   alias(libs.plugins.metro)
 }
 
-android { namespace = "dev.msfjarvis.claw.feature.discussion.impl" }
+android {
+  namespace = "dev.msfjarvis.claw.feature.discussion.impl"
+  testOptions.screenshotTests.named("previewTest") {
+    dependencies { implementation(libs.coil3.compose) }
+  }
+}
 
 dependencies {
   api(projects.core.common)
@@ -56,8 +61,6 @@ dependencies {
   implementation(libs.kotlinx.collections.immutable)
   implementation(libs.ksoup)
   implementation(libs.metrox.viewmodel.compose)
-
-  screenshotTestImplementation(libs.coil3.compose)
 
   compileOnly(libs.androidx.compose.ui.tooling.preview)
 

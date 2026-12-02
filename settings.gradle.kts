@@ -58,6 +58,8 @@ plugins {
 }
 
 android {
+  // Remember to bump in libs.versions.toml!
+  kotlinGradlePluginVersion = "2.5.0"
   compileSdk {
     version = release(37) { minorApiLevel = 2 }
   }

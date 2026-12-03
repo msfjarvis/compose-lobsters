@@ -1,7 +1,7 @@
 [versions]
 aboutLibraries = "15.3.0"
 # Remember to bump in settings.gradle.kts!
-agp = "9.6.0-alpha07"
+agp = "9.6.0-alpha08"
 androidx-test = "1.8.0-alpha04"
 androidx-activity = "1.14.0-alpha03"
 androidx-annotation = "1.11.0"

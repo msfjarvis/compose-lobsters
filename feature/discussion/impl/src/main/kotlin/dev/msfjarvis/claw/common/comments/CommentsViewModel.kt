@@ -48,6 +48,7 @@ internal constructor(
   sessionCookieStore: SessionCookieStore,
 ) : ViewModel() {
   private val commentsHandler = CommentsHandler()
+  private var loadedPostId: String? = null
 
   internal var postDetails by mutableStateOf<NetworkState>(NetworkState.Loading)
     private set
@@ -64,8 +65,7 @@ internal constructor(
       )
 
   suspend fun loadPostDetails(postId: String, commentsUrl: String) {
-    if (postDetails is NetworkState.Error) {
-      // If the post details failed to load previously, reset the state to loading
+    if (postDetails is NetworkState.Error || loadedPostId != postId) {
       postDetails = NetworkState.Loading
     }
     postDetails =
@@ -81,9 +81,16 @@ internal constructor(
           }
         }
         .fold(
-          success = { details -> NetworkState.Success(details) },
+          success = { details ->
+            loadedPostId = postId
+            NetworkState.Success(details)
+          },
           failure = {
-            NetworkState.Error(error = it, description = "Failed to load comments")
+            if (postDetails is NetworkState.Success<*> && loadedPostId == postId) {
+              postDetails
+            } else {
+              NetworkState.Error(error = it, description = "Failed to load comments")
+            }
           },
         )
   }

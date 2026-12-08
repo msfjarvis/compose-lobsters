@@ -54,7 +54,7 @@ pluginManagement {
 plugins {
   // Remember to bump in libs.versions.toml!
   id("com.android.settings") version "9.6.0-alpha08"
-  id("com.gradle.develocity") version "4.6.1"
+  id("com.gradle.develocity") version "4.6.2"
 }
 
 android {

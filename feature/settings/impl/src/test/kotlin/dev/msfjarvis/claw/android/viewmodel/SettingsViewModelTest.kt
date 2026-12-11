@@ -16,6 +16,7 @@ import dev.msfjarvis.claw.feature.posts.api.PostDataTransfer
 import dev.msfjarvis.claw.feature.posts.api.SavedPostReference
 import dev.msfjarvis.claw.feature.posts.api.SavedPosts
 import dev.msfjarvis.claw.feature.settings.impl.SettingsAppConfig
+import dev.msfjarvis.claw.feature.settings.impl.ZenModeSettings
 import dev.msfjarvis.claw.model.UIPost
 import java.io.InputStream
 import java.io.OutputStream
@@ -115,7 +116,7 @@ class SettingsViewModelTest {
       SettingsAppConfig("test-version", 1) {},
       savedPosts,
       postDataTransfer,
-      object : dev.msfjarvis.claw.feature.settings.impl.ZenModeSettings {
+      object : ZenModeSettings {
         override val enabled = MutableStateFlow(false)
 
         override fun setEnabled(enabled: Boolean) {

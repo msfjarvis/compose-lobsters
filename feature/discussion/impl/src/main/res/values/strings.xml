@@ -13,4 +13,7 @@
   <string name="in_reply_to">In reply to</string>
   <string name="quote">Quote</string>
   <string name="cancel">Cancel</string>
+  <string name="zen_mode_title">Zen mode is on</string>
+  <string name="zen_mode_description">Comments are hidden while you browse.</string>
+  <string name="zen_mode_settings_hint">Turn off Zen mode in Settings to read the discussion.</string>
 </resources>

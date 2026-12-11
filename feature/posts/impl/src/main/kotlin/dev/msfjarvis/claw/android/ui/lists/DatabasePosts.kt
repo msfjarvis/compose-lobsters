@@ -47,6 +47,7 @@ fun DatabasePosts(
   postActions: PostActions,
   contentPadding: PaddingValues,
   modifier: Modifier = Modifier,
+  isZenModeEnabled: Boolean = false,
 ) {
   ReportDrawn()
   Box(modifier = modifier.fillMaxSize()) {
@@ -95,6 +96,7 @@ fun DatabasePosts(
                   isSaved = isSaved,
                   isRead = isRead,
                   postActions = postActions,
+                  isZenModeEnabled = isZenModeEnabled,
                 )
                 HorizontalDivider()
               }

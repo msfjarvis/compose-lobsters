@@ -28,6 +28,7 @@ internal fun CommentsPage(
   contentPadding: PaddingValues,
   openUserProfile: (String) -> Unit,
   openReplyScreen: (postId: String, commentId: String, commentText: String) -> Unit,
+  isZenModeEnabled: Boolean = false,
   modifier: Modifier = Modifier,
   viewModel: CommentsViewModel = metroViewModel(key = header?.postId ?: postId),
 ) {
@@ -69,6 +70,7 @@ internal fun CommentsPage(
     openReplyScreen = { commentId, commentText ->
       openReplyScreen(resolvedPostId, commentId, commentText)
     },
+    isZenModeEnabled = isZenModeEnabled,
     modifier = modifier.fillMaxSize(),
   )
 }

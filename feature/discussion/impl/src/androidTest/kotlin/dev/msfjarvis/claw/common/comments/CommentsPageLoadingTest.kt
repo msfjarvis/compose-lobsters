@@ -25,10 +25,12 @@ import com.google.common.truth.Truth.assertThat
 import dev.msfjarvis.claw.android.ui.navigation.CommentsHeaderData
 import dev.msfjarvis.claw.common.posts.PostActions
 import dev.msfjarvis.claw.core.NetworkState
+import dev.msfjarvis.claw.model.Comment
 import dev.msfjarvis.claw.model.Discussion
 import dev.msfjarvis.claw.model.LinkMetadata
 import dev.msfjarvis.claw.model.SourceStory
 import dev.msfjarvis.claw.model.UIPost
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +39,93 @@ private data class OpenedPost(val postId: String, val postUrl: String, val comme
 
 class CommentsPageLoadingTest {
   @get:Rule val compose = createComposeRule()
+
+  @Test
+  fun zenModeKeepsStoryAccessAndReplacesCommentsWithNotice() {
+    val header =
+      CommentsHeaderData(
+        "id",
+        "https://lobste.rs/s/id",
+        "Story title",
+        listOf("kotlin"),
+        "https://example.com",
+        "alice",
+        false,
+      )
+    val comment =
+      Comment(
+        shortId = "comment",
+        comment = "Hidden comment body",
+        score = 1,
+        timestamp = Instant.parse("2020-01-01T00:00:00Z"),
+        edited = false,
+        parentComment = null,
+        sourceStoryId = "id",
+        user = "bob",
+        isUpvoted = false,
+      )
+    val post =
+      UIPost(
+        discussion =
+          Discussion(
+            listOf(SourceStory("id", "", "Story title", "", "alice", emptyList())),
+            listOf(comment),
+          ),
+        description = "Story description",
+        commentCount = 1,
+        commentsUrl = "https://lobste.rs/s/id/c",
+      )
+    val actions =
+      object : PostActions {
+        override fun viewPost(postId: String, postUrl: String, commentsUrl: String) = Unit
+
+        override fun viewComments(post: UIPost) = Unit
+
+        override fun viewCommentsPage(post: UIPost) = Unit
+
+        override fun toggleSave(post: UIPost) = Unit
+
+        override fun share(post: UIPost) = Unit
+
+        override fun shareComment(commentId: String) = Unit
+
+        override fun isPostRead(post: UIPost) = false
+
+        override fun isPostSaved(post: UIPost) = false
+
+        override suspend fun getLinkMetadata(url: String) = LinkMetadata(url, null)
+      }
+
+    compose.setContent {
+      MaterialTheme {
+        CommentsPageInternal(
+          header = header,
+          networkState = NetworkState.Success(post),
+          postActions = actions,
+          seenCommentsState = SeenCommentsState.NoBaseline,
+          markSeenComments = { _, _ -> },
+          openUserProfile = {},
+          contentPadding = PaddingValues(),
+          commentListState = rememberLazyListState(),
+          commentNodes = MutableStateFlow(listOf(CommentNode(comment, false, indentLevel = 0))),
+          createCommentNodes = { _, _ -> },
+          updateCommentNodeExpanded = { _, _ -> },
+          updateUnreadStatus = {},
+          isLoggedIn = false,
+          upvoteComment = {},
+          unvoteComment = {},
+          openReplyScreen = { _, _ -> },
+          isZenModeEnabled = true,
+          modifier = Modifier.fillMaxSize(),
+        )
+      }
+    }
+
+    compose.onNodeWithText("Story title").assertIsDisplayed()
+    compose.onNodeWithText("https://example.com").assertIsDisplayed()
+    compose.onNodeWithText("Zen mode is on").assertIsDisplayed()
+    compose.onNodeWithText("Hidden comment body").assertDoesNotExist()
+  }
 
   @Test
   fun headerRemainsVisibleWhileLoadingAndAfterDetailsArrive() {

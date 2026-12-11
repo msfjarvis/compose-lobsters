@@ -42,6 +42,7 @@ fun postsNavigationEntryContributor(
   postActions: PostActions,
   filteredTags: ImmutableSet<String>,
   contentPadding: PaddingValues,
+  isZenModeEnabled: Boolean = false,
 ): NavigationEntryContributor = NavigationEntryContributor {
   entry<Hottest>(
     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { Placeholder() })
@@ -53,6 +54,7 @@ fun postsNavigationEntryContributor(
         postActions = postActions,
         contentPadding = contentPadding,
         filteredTags = filteredTags,
+        isZenModeEnabled = isZenModeEnabled,
       )
     }
   }
@@ -66,6 +68,7 @@ fun postsNavigationEntryContributor(
         postActions = postActions,
         contentPadding = contentPadding,
         filteredTags = filteredTags,
+        isZenModeEnabled = isZenModeEnabled,
       )
     }
   }
@@ -76,6 +79,7 @@ fun postsNavigationEntryContributor(
         listState = savedListState,
         postActions = postActions,
         contentPadding = contentPadding,
+        isZenModeEnabled = isZenModeEnabled,
       )
     }
   }

@@ -83,6 +83,7 @@ internal fun CommentsPageInternal(
   upvoteComment: (String) -> Unit,
   unvoteComment: (String) -> Unit,
   openReplyScreen: (String, String) -> Unit,
+  isZenModeEnabled: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
   val details = (networkState as? NetworkState.Success<*>)?.data as? UIPost
@@ -100,8 +101,8 @@ internal fun CommentsPageInternal(
         )
       }
 
-  LaunchedEffect(key1 = details, key2 = seenCommentsState) {
-    if (details != null && seenCommentsState != SeenCommentsState.Loading) {
+  LaunchedEffect(key1 = details, key2 = seenCommentsState, key3 = isZenModeEnabled) {
+    if (!isZenModeEnabled && details != null && seenCommentsState != SeenCommentsState.Loading) {
       createCommentNodes(details, seenCommentsState)
     }
   }
@@ -115,8 +116,9 @@ internal fun CommentsPageInternal(
   val context = LocalContext.current
   val commentNodes by commentNodes.collectAsStateWithLifecycle()
 
-  LaunchedEffect(key1 = details, key2 = seenCommentsState) {
-    if (details == null || seenCommentsState == SeenCommentsState.Loading) return@LaunchedEffect
+  LaunchedEffect(key1 = details, key2 = seenCommentsState, key3 = isZenModeEnabled) {
+    if (isZenModeEnabled || details == null || seenCommentsState == SeenCommentsState.Loading)
+      return@LaunchedEffect
     val decision =
       buildCommentsVisitDecision(
         currentCommentIds = details.comments.map(Comment::shortId),
@@ -156,7 +158,11 @@ internal fun CommentsPageInternal(
           }
         }
 
-        if (networkState is NetworkState.Error) {
+        if (isZenModeEnabled) {
+          item(key = "zen_mode_notice") {
+            CenteredCommentContent { ZenModeNotice() }
+          }
+        } else if (networkState is NetworkState.Error) {
           item {
             CenteredCommentContent {
               Box(

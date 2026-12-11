@@ -115,6 +115,13 @@ class SettingsViewModelTest {
       SettingsAppConfig("test-version", 1) {},
       savedPosts,
       postDataTransfer,
+      object : dev.msfjarvis.claw.feature.settings.impl.ZenModeSettings {
+        override val enabled = MutableStateFlow(false)
+
+        override fun setEnabled(enabled: Boolean) {
+          this.enabled.value = enabled
+        }
+      },
     )
 
   private class FakeAuthSessionStore : AuthSessionStore {

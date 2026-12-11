@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -99,6 +100,8 @@ fun SettingsScreen(
   dailySavedPostReminderTime: LocalTime,
   onDailySavedPostReminderEnabledChange: (Boolean) -> Unit,
   onDailySavedPostReminderTimeChange: (LocalTime) -> Unit,
+  isZenModeEnabled: Boolean,
+  onZenModeEnabledChange: (Boolean) -> Unit,
   settingsAppConfig: SettingsAppConfig,
   modifier: Modifier = Modifier,
 ) {
@@ -281,6 +284,21 @@ fun SettingsScreen(
         },
       ) {
         Text(stringResource(R.string.enable_post_a_day_reminders))
+      }
+      ListItem(
+        supportingContent = { Text("Hide comments while browsing Lobsters") },
+        leadingContent = {
+          Icon(
+            Icons.Outlined.SelfImprovement,
+            contentDescription = null,
+            modifier = Modifier.height(32.dp),
+          )
+        },
+        trailingContent = {
+          Switch(checked = isZenModeEnabled, onCheckedChange = onZenModeEnabledChange)
+        },
+      ) {
+        Text("Zen mode")
       }
       if (isDailySavedPostReminderEnabled) {
         ListItem(
@@ -514,6 +532,8 @@ private fun SettingsScreenPreview() {
       dailySavedPostReminderTime = LocalTime(9, 0),
       onDailySavedPostReminderEnabledChange = {},
       onDailySavedPostReminderTimeChange = {},
+      isZenModeEnabled = false,
+      onZenModeEnabledChange = {},
       settingsAppConfig = SettingsAppConfig("1.0", 1) {},
     )
   }

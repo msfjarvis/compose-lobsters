@@ -541,6 +541,8 @@ fun LobstersPostsScreen(
                 onDailySavedPostReminderEnabledChange = onDailySavedPostReminderEnabledChange,
                 onDailySavedPostReminderTimeChange =
                   settingsViewModel::setDailySavedPostReminderTime,
+                isZenModeEnabled = settingsViewModel.isZenModeEnabled,
+                onZenModeEnabledChange = settingsViewModel::setZenModeEnabled,
                 settingsAppConfig = settingsViewModel.appConfig,
                 librariesContent = { padding, contentModifier ->
                   LibrariesContainer(

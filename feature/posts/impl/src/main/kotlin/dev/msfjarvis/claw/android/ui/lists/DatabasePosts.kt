@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +102,21 @@ fun DatabasePosts(
           }
         }
       }
+      FloatingActionButton(
+        onClick = { openRandomSavedPost(items.values.flatten(), postActions) },
+        modifier =
+          Modifier.align(Alignment.BottomEnd)
+            .padding(end = 16.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Shuffle,
+          contentDescription = stringResource(R.string.random_saved_post),
+        )
+      }
     }
   }
+}
+
+internal fun openRandomSavedPost(posts: List<UIPost>, postActions: PostActions) {
+  posts.randomOrNull()?.let { postActions.viewPost(it.shortId, it.url, it.commentsUrl) }
 }

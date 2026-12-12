@@ -81,10 +81,7 @@ fun LobstersCard(
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
       SaveButton(isSaved = isSaved, onClick = { onSaveClick(post) })
-      CommentsButton(
-        commentCount = post.commentCount,
-        onClick = { onCommentsClick(post) },
-      )
+      CommentsButton(commentCount = post.commentCount, onClick = { onCommentsClick(post) })
     }
   }
 }

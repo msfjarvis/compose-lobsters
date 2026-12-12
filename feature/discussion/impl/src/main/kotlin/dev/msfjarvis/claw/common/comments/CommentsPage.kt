@@ -29,6 +29,7 @@ internal fun CommentsPage(
   openUserProfile: (String) -> Unit,
   openReplyScreen: (postId: String, commentId: String, commentText: String) -> Unit,
   modifier: Modifier = Modifier,
+  isZenModeEnabled: Boolean = false,
   viewModel: CommentsViewModel = metroViewModel(key = header?.postId ?: postId),
 ) {
   val resolvedPostId = header?.postId ?: postId
@@ -69,6 +70,7 @@ internal fun CommentsPage(
     openReplyScreen = { commentId, commentText ->
       openReplyScreen(resolvedPostId, commentId, commentText)
     },
+    isZenModeEnabled = isZenModeEnabled,
     modifier = modifier.fillMaxSize(),
   )
 }

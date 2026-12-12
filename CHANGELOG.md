@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Added
+
+- Zen mode toggle to hide all comments
+- Button to get a random saved post
+
 ### Changed
 
 - Progress indicators gained whimsy

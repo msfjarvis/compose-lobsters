@@ -44,6 +44,8 @@ fun settingsNavigationEntryContributor(
   dailySavedPostReminderTime: Flow<LocalTime>,
   onDailySavedPostReminderEnabledChange: (Boolean) -> Unit,
   onDailySavedPostReminderTimeChange: (LocalTime) -> Unit,
+  isZenModeEnabled: Flow<Boolean>,
+  onZenModeEnabledChange: (Boolean) -> Unit,
   settingsAppConfig: SettingsAppConfig,
   librariesContent: @Composable (PaddingValues, Modifier) -> Unit,
 ): NavigationEntryContributor = NavigationEntryContributor {
@@ -54,6 +56,7 @@ fun settingsNavigationEntryContributor(
     val reminderEnabledState by isDailySavedPostReminderEnabled.collectAsStateWithLifecycle(false)
     val reminderTimeState by
       dailySavedPostReminderTime.collectAsStateWithLifecycle(DEFAULT_DAILY_SAVED_POST_REMINDER_TIME)
+    val zenModeState by isZenModeEnabled.collectAsStateWithLifecycle(false)
     SettingsScreen(
       openLibrariesScreen = openLibrariesScreen,
       openRepository = openRepository,
@@ -71,6 +74,8 @@ fun settingsNavigationEntryContributor(
       dailySavedPostReminderTime = reminderTimeState,
       onDailySavedPostReminderEnabledChange = onDailySavedPostReminderEnabledChange,
       onDailySavedPostReminderTimeChange = onDailySavedPostReminderTimeChange,
+      isZenModeEnabled = zenModeState,
+      onZenModeEnabledChange = onZenModeEnabledChange,
       settingsAppConfig = settingsAppConfig,
       modifier = Modifier.fillMaxSize(),
     )

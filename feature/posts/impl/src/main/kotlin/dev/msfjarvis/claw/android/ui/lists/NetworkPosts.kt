@@ -62,6 +62,7 @@ fun NetworkPosts(
   contentPadding: PaddingValues,
   filteredTags: ImmutableSet<String>,
   modifier: Modifier = Modifier,
+  isZenModeEnabled: Boolean = false,
 ) {
   ReportDrawnWhen { lazyPagingItems.itemCount > 0 }
   val refreshLoadState by rememberUpdatedState(lazyPagingItems.loadState.refresh)
@@ -120,6 +121,7 @@ fun NetworkPosts(
                     isSaved = isSaved,
                     isRead = isRead,
                     postActions = postActions,
+                    isZenModeEnabled = isZenModeEnabled,
                   )
                   HorizontalDivider()
                 }

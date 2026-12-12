@@ -24,6 +24,7 @@ fun discussionNavigationEntryContributor(
   openUserProfile: (String) -> Unit,
   navigate: (NavKey, Boolean) -> Unit,
   onReplySubmitted: () -> Unit,
+  isZenModeEnabled: Boolean = false,
 ): NavigationEntryContributor = NavigationEntryContributor {
   entry<Comments>(metadata = ListDetailSceneStrategy.detailPane()) { destination ->
     CommentsPage(
@@ -32,6 +33,7 @@ fun discussionNavigationEntryContributor(
       header = destination.header,
       postActions = postActions,
       contentPadding = contentPadding,
+      isZenModeEnabled = isZenModeEnabled,
       openUserProfile = openUserProfile,
       openReplyScreen = { postId, commentId, commentText ->
         navigate(Reply(postId, commentId, commentText), true)

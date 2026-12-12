@@ -29,6 +29,7 @@ fun LobstersListItem(
   isRead: Boolean,
   postActions: PostActions,
   modifier: Modifier = Modifier,
+  isZenModeEnabled: Boolean = false,
 ) {
   val webAction =
     SwipeAction(
@@ -44,7 +45,7 @@ fun LobstersListItem(
     )
   SwipeableActionsBox(
     startActions = listOf(shareAction),
-    endActions = listOf(webAction),
+    endActions = if (isZenModeEnabled) emptyList() else listOf(webAction),
     swipeThreshold = 80.dp,
     backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceVariant,
   ) {

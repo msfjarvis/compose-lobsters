@@ -165,6 +165,7 @@ fun LobstersPostsScreen(
   val snackbarHostState = remember { SnackbarHostState() }
 
   val savedPosts by postsViewModel.savedPostsByMonth.collectAsStateWithLifecycle(persistentMapOf())
+  val isZenModeEnabled by settingsViewModel.isZenModeEnabled.collectAsStateWithLifecycle(false)
 
   val filteredTags by tagFilterViewModel.filteredTags.collectAsStateWithLifecycle(persistentSetOf())
   val notificationPermissionDeniedMessage =
@@ -417,6 +418,7 @@ fun LobstersPostsScreen(
               filteredTags = filteredTags,
               contentPadding = PaddingValues(bottom = searchResultsBottomPadding),
               modifier = listModifier,
+              isZenModeEnabled = isZenModeEnabled,
             )
           }
         }
@@ -475,6 +477,7 @@ fun LobstersPostsScreen(
                 postActions = postActions,
                 filteredTags = filteredTags,
                 contentPadding = contentPadding,
+                isZenModeEnabled = isZenModeEnabled,
               ),
               discussionNavigationEntryContributor(
                 postActions =
@@ -492,6 +495,7 @@ fun LobstersPostsScreen(
                     }
                   },
                 contentPadding = contentPadding,
+                isZenModeEnabled = isZenModeEnabled,
                 openUserProfile = { navigateToDestination(User(it), false) },
                 navigate = { destination, allowStacking ->
                   navigateToDestination(destination, allowStacking)
@@ -541,6 +545,8 @@ fun LobstersPostsScreen(
                 onDailySavedPostReminderEnabledChange = onDailySavedPostReminderEnabledChange,
                 onDailySavedPostReminderTimeChange =
                   settingsViewModel::setDailySavedPostReminderTime,
+                isZenModeEnabled = settingsViewModel.isZenModeEnabled,
+                onZenModeEnabledChange = settingsViewModel::setZenModeEnabled,
                 settingsAppConfig = settingsViewModel.appConfig,
                 librariesContent = { padding, contentModifier ->
                   LibrariesContainer(

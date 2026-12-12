@@ -38,6 +38,7 @@ class SettingsViewModel(
   val appConfig: SettingsAppConfig,
   savedPosts: SavedPosts,
   private val postDataTransfer: PostDataTransfer,
+  private val zenModeSettings: dev.msfjarvis.claw.feature.settings.impl.ZenModeSettings,
 ) : ViewModel() {
 
   val isLoggedIn =
@@ -53,6 +54,9 @@ class SettingsViewModel(
 
   val isDailySavedPostReminderEnabled = dailySavedPostReminderSettings.isEnabled
   val dailySavedPostReminderTime = dailySavedPostReminderSettings.reminderTime
+  val isZenModeEnabled = zenModeSettings.enabled
+
+  fun setZenModeEnabled(enabled: Boolean) = zenModeSettings.setEnabled(enabled)
 
   fun setDailySavedPostReminderEnabled(enabled: Boolean) {
     dailySavedPostReminderScheduler.setEnabled(enabled)

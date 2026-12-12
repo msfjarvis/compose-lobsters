@@ -28,8 +28,8 @@ internal fun CommentsPage(
   contentPadding: PaddingValues,
   openUserProfile: (String) -> Unit,
   openReplyScreen: (postId: String, commentId: String, commentText: String) -> Unit,
-  isZenModeEnabled: Boolean = false,
   modifier: Modifier = Modifier,
+  isZenModeEnabled: Boolean = false,
   viewModel: CommentsViewModel = metroViewModel(key = header?.postId ?: postId),
 ) {
   val resolvedPostId = header?.postId ?: postId

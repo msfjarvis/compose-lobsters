@@ -83,8 +83,8 @@ internal fun CommentsPageInternal(
   upvoteComment: (String) -> Unit,
   unvoteComment: (String) -> Unit,
   openReplyScreen: (String, String) -> Unit,
-  isZenModeEnabled: Boolean = false,
   modifier: Modifier = Modifier,
+  isZenModeEnabled: Boolean = false,
 ) {
   val details = (networkState as? NetworkState.Success<*>)?.data as? UIPost
   val displayedHeader =

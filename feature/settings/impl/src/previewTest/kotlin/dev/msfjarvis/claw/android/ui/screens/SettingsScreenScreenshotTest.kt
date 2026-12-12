@@ -37,6 +37,8 @@ private fun SettingsScreenScreenshot() {
       exportPostsAsJson = {},
       contentPadding = PaddingValues(),
       savedPostsCount = 42,
+      isZenModeEnabled = false,
+      onZenModeEnabledChange = {},
       isDailySavedPostReminderEnabled = true,
       dailySavedPostReminderTime = LocalTime(9, 0),
       onDailySavedPostReminderEnabledChange = {},

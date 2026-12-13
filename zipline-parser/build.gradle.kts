@@ -7,6 +7,7 @@
 import app.cash.zipline.gradle.ZiplineCompileTask
 import app.cash.zipline.loader.SignatureAlgorithmId
 import dev.msfjarvis.claw.gradle.ZiplineParserArtifacts
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
 
 plugins {
   id("dev.msfjarvis.claw.kotlin-multiplatform")
@@ -41,6 +42,12 @@ kotlin {
       }
     }
   }
+}
+
+tasks.named<KotlinJsIrLink>("compileProductionExecutableKotlinJs") {
+  // Kotlin 2.5.0 DCE moves Ksoup's formatting-element null check after its use,
+  // crashing when a link occurs in a table cell. Keep this until the compiler is fixed.
+  compilerOptions.freeCompilerArgs.add("-Xir-dce=false")
 }
 
 configurations.consumable("embeddedParserElements") {

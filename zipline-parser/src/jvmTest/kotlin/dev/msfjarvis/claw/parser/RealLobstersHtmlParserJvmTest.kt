@@ -20,12 +20,12 @@ class RealLobstersHtmlParserJvmTest {
 
     assertTrue(posts.isNotEmpty())
     val firstPost = posts.first()
-    assertEquals("drwd4j", firstPost.shortId)
-    assertEquals("Jepsen: ParticleDB 1.1.4", firstPost.title)
-    assertEquals("https://jepsen.io/analyses/particledb-1.1.4", firstPost.url)
-    assertEquals("aphyr", firstPost.submitter)
-    assertEquals(17, firstPost.commentCount)
-    assertEquals(listOf("databases", "testing"), firstPost.tags)
+    assertEquals("dghvwf", firstPost.shortId)
+    assertEquals("jank is being renamed to ClojureNative", firstPost.title)
+    assertEquals("https://jank-lang.org/blog/2026-12-11-clojurenative/", firstPost.url)
+    assertEquals("jeaye", firstPost.submitter)
+    assertEquals(11, firstPost.commentCount)
+    assertEquals(listOf("c++", "clojure", "compilers", "lisp", "plt"), firstPost.tags)
     assertTrue(firstPost.userIsAuthor)
   }
 
@@ -114,7 +114,13 @@ class RealLobstersHtmlParserJvmTest {
     )
     assertEquals(listOf("meta"), story.tags)
     assertTrue(story.userIsAuthor)
-    assertTrue(details.comments.isNotEmpty())
+    assertEquals(10, details.comments.size)
+    val firstComment = details.comments.first()
+    assertEquals("ncdsfc", firstComment.shortId)
+    assertEquals("dpercy", firstComment.user)
+    assertEquals(18, firstComment.score)
+    assertTrue(firstComment.comment.contains("Maybe take the max, instead of the sum?"))
+    assertEquals("m3wyu5", details.comments.first { it.shortId == "pcvbcd" }.parentComment)
   }
 
   @Test

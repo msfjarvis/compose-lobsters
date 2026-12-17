@@ -48,6 +48,7 @@
         "org.jetbrains.kotlin:kotlin-gradle-plugin",
         "org.jetbrains.kotlin.plugin.compose",
         "org.jetbrains.kotlin.plugin.serialization",
+        "com.android.settings",
       ],
       "groupName": "Kotlin and Compose",
       "groupSlug": "kotlin-and-compose",

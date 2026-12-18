@@ -158,7 +158,6 @@ include(
   "html-test-fixtures",
   "model",
   "zipline-parser",
-  "kotlin-js-dce-reproducer",
   ":core:common",
   ":core:ui",
   ":core:database:api",

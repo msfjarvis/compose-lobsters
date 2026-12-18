@@ -28,8 +28,6 @@ private val savedPost =
   )
 
 class PopulateSavedPostAction : BackupDeviceAction {
-  override val phase = BackupDeviceAction.PHASE_POPULATE
-
   override fun execute(
     context: Context,
     args: BackupDeviceActionArgs,
@@ -40,8 +38,6 @@ class PopulateSavedPostAction : BackupDeviceAction {
 }
 
 class VerifySavedPostAction : BackupDeviceAction {
-  override val phase = BackupDeviceAction.PHASE_VERIFY
-
   override fun execute(
     context: Context,
     args: BackupDeviceActionArgs,

@@ -64,6 +64,7 @@ android {
     backupTests {
       create("backupTest") {
         targetVariants.add("fossDebug")
+        backupTestLibraryVersion = "1.0.0-alpha07"
       }
     }
     customSuites {

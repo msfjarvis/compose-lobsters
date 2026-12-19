@@ -23,6 +23,7 @@ import kotlin.time.Instant
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atTime
 import kotlinx.datetime.offsetIn
 import kotlinx.datetime.plus
@@ -102,7 +103,7 @@ internal suspend fun updateSchedule(
 internal fun dailySavedPostReminderInitialDelay(
   reminderTime: LocalTime,
   now: Instant = Clock.System.now(),
-  timeZone: TimeZone = TimeZone.currentSystemDefault(),
+  timeZone: TimeZone = TimeZoneContext.System.currentTimeZone(),
 ): Duration {
   val localNow = now.toLocalDateTime(timeZone)
   val nextDate = localNow.date.plus(DatePeriod(days = 1))

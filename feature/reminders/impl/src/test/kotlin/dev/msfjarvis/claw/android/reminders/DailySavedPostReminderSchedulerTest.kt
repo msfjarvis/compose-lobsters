@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.junit.jupiter.api.Test
 
 class DailySavedPostReminderSchedulerTest {
@@ -33,7 +34,7 @@ class DailySavedPostReminderSchedulerTest {
       settings = settings,
       notificationRepository = repository,
       clock = Clock.fixed(Instant.parse("2026-09-05T00:30:00Z")),
-      timeZone = TimeZone.of("America/Los_Angeles"),
+      timeZone = TimeZoneContext.System.get("America/Los_Angeles"),
       scheduleNext = { schedules++ },
     )
 
@@ -72,7 +73,7 @@ class DailySavedPostReminderSchedulerTest {
       dailySavedPostReminderInitialDelay(
         reminderTime = LocalTime(9, 0),
         now = Instant.parse("2026-03-07T15:00:00Z"),
-        timeZone = TimeZone.of("America/New_York"),
+        timeZone = TimeZoneContext.System.get("America/New_York"),
       )
 
     assertThat(delay).isEqualTo(22.hours)
@@ -84,7 +85,7 @@ class DailySavedPostReminderSchedulerTest {
       dailySavedPostReminderInitialDelay(
         reminderTime = LocalTime(2, 30),
         now = Instant.parse("2026-03-08T06:00:00Z"),
-        timeZone = TimeZone.of("America/New_York"),
+        timeZone = TimeZoneContext.System.get("America/New_York"),
       )
 
     assertThat(delay).isEqualTo(90.minutes)
@@ -96,7 +97,7 @@ class DailySavedPostReminderSchedulerTest {
       dailySavedPostReminderInitialDelay(
         reminderTime = LocalTime(2, 30),
         now = Instant.parse("2026-03-08T07:30:00Z"),
-        timeZone = TimeZone.of("America/New_York"),
+        timeZone = TimeZoneContext.System.get("America/New_York"),
       )
 
     assertThat(delay).isEqualTo(23.hours)
@@ -108,7 +109,7 @@ class DailySavedPostReminderSchedulerTest {
       dailySavedPostReminderInitialDelay(
         reminderTime = LocalTime(1, 30),
         now = Instant.parse("2026-11-01T06:15:00Z"),
-        timeZone = TimeZone.of("America/New_York"),
+        timeZone = TimeZoneContext.System.get("America/New_York"),
       )
 
     assertThat(delay).isEqualTo(15.minutes)

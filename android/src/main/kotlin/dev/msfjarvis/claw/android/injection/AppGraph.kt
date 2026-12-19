@@ -31,6 +31,7 @@ import io.sentry.Sentry
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 @DependencyGraph(AppScope::class)
 interface AppGraph : MetroAppComponentProviders, ViewModelGraph, WidgetDependencies {
@@ -61,7 +62,7 @@ interface AppGraph : MetroAppComponentProviders, ViewModelGraph, WidgetDependenc
       Sentry.metrics().count(metric, 1.0)
     }
 
-  @Provides fun providesZoneId(): TimeZone = TimeZone.currentSystemDefault()
+  @Provides fun providesZoneId(): TimeZone = TimeZoneContext.System.currentTimeZone()
 
   @Provides
   fun providesParserRuntimeConfig(): ParserRuntimeConfig =

@@ -24,6 +24,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.offsetIn
 import kotlinx.datetime.plus
@@ -109,7 +110,7 @@ internal fun dailySavedPostReminderInitialDelay(
   val nextDate = localNow.date.plus(DatePeriod(days = 1))
   val reminderDate = if (localNow.time < reminderTime) localNow.date else nextDate
   val reminderDateTime = reminderDate.atTime(reminderTime)
-  val nextReminder = reminderDateTime.toInstant(timeZone)
+  val nextReminder = reminderDateTime.toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
   val overlapReminder =
     nextReminder +
       (nextReminder.offsetIn(timeZone).totalSeconds - now.offsetIn(timeZone).totalSeconds).seconds
@@ -121,7 +122,7 @@ internal fun dailySavedPostReminderInitialDelay(
     ) {
       overlapReminder
     } else {
-      nextDate.atTime(reminderTime).toInstant(timeZone)
+      nextDate.atTime(reminderTime).toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
     }
   return futureReminder - now
 }

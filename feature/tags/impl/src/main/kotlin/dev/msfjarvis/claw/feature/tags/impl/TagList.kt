@@ -54,7 +54,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 @Composable
@@ -259,7 +259,8 @@ fun TagList(
 }
 
 private fun formatDate(millis: Long): String {
-  val date = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.currentSystemDefault())
+  val date =
+    Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZoneContext.System.currentTimeZone())
   val month = date.month.name.lowercase().take(3).replaceFirstChar(Char::titlecase)
   return "$month ${date.day.toString().padStart(2, '0')}"
 }

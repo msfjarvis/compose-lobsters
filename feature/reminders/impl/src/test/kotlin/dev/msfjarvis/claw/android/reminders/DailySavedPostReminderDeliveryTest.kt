@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.junit.jupiter.api.Test
 
 class DailySavedPostReminderDeliveryTest {
@@ -134,7 +135,7 @@ class DailySavedPostReminderDeliveryTest {
           FakeSettings(),
           notifier,
           clock = Clock.fixed(Instant.parse("2026-09-05T00:30:00Z")),
-          timeZone = TimeZone.of("America/Los_Angeles"),
+          timeZone = TimeZoneContext.System.get("America/Los_Angeles"),
         )
         .deliver()
 

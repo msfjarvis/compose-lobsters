@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 
 @Inject
@@ -73,7 +73,6 @@ class PostsViewModel(
       .cachedIn(viewModelScope)
   }
 
-  val savedPostsCount = savedPosts.savedPostsCount
   val savedPostsByMonth =
     savedPosts.savedPostsSortedByDate.map { posts ->
       posts
@@ -117,7 +116,8 @@ class PostsViewModel(
 
   /** Parses only timestamps in the format returned by the Lobsters API. */
   private fun String.toLocalDateTime(): LocalDateTime {
-    if (isEmpty()) return Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-    return Instant.parse(this).toLocalDateTime(TimeZone.currentSystemDefault())
+    if (isEmpty())
+      return Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
+    return Instant.parse(this).toLocalDateTime(TimeZoneContext.System.currentTimeZone())
   }
 }

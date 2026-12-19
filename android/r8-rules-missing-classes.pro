@@ -17,3 +17,4 @@
 -dontwarn io.mcarle.konvert.api.GeneratedKonverter
 -dontwarn com.google.re2j.Matcher
 -dontwarn com.google.re2j.Pattern
+-dontwarn java.time.zone.ZoneRulesProvider

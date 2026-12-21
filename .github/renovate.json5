@@ -83,6 +83,12 @@
     },
     {
       "matchPackageNames": [
+        "org.jetbrains.kotlinx:kotlinx-datetime",
+      ],
+      "allowedVersions": "!/-0\\.6\\.x-compat$/",
+    },
+    {
+      "matchPackageNames": [
         "/^io.sentry/",
         "/^sentry/",
       ],

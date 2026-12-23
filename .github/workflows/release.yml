@@ -21,7 +21,7 @@ permissions: {}
 jobs:
   publish-google-play-release:
     name: Publish Google Play release
-    runs-on: macos-26
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:

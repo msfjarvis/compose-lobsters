@@ -140,7 +140,7 @@ internal fun CommentsPageInternal(
   Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("comments_list"),
         contentPadding = contentPadding,
         state = commentListState,
       ) {

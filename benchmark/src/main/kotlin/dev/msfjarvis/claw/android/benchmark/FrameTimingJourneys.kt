@@ -8,7 +8,6 @@ package dev.msfjarvis.claw.android.benchmark
 
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
-import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -85,7 +84,8 @@ class FrameTimingJourneys {
       packageName = PACKAGE_NAME,
       metrics = listOf(FrameTimingMetric()),
       compilationMode = CompilationMode.None(),
-      startupMode = StartupMode.COLD,
+      // These are interaction benchmarks: Cold mode kills the app after setupBlock.
+      startupMode = null,
       iterations = 10,
       setupBlock = {
         device.executeShellCommand("pm clear $PACKAGE_NAME")

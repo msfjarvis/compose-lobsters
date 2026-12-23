@@ -94,6 +94,33 @@ class TagFilterViewModelTest {
     }
 
   @Test
+  fun `loaded tags are sorted alphabetically once for the catalog`() =
+    runTest(dispatcher) {
+      val api =
+        FakeTagFiltersApi(
+          filtersResponses =
+            ArrayDeque(
+              listOf(
+                filtersPage(
+                  tags =
+                    listOf(
+                      Tag(tag = "zebra", description = "Zebra"),
+                      Tag(tag = "android", description = "Android"),
+                      Tag(tag = "kotlin", description = "Kotlin"),
+                    )
+                )
+              )
+            )
+        )
+      val viewModel = viewModel(repository(), api, username = null)
+      advanceUntilIdle()
+
+      val state = viewModel.allTags as dev.msfjarvis.claw.core.NetworkState.Success<*>
+      val tags = (state.data as? Iterable<*>)?.mapNotNull { (it as? Tag)?.tag }.orEmpty()
+      assertThat(tags).containsExactly("android", "kotlin", "zebra").inOrder()
+    }
+
+  @Test
   fun `permanent block can be changed to temporary in draft`() =
     runTest(dispatcher) {
       val repository = repository()
@@ -105,7 +132,7 @@ class TagFilterViewModelTest {
       val expiration = 1_700_000_000_000L
       viewModel.saveTagBlock("kotlin", expiration)
 
-      assertThat(viewModel.tagBlocks.value.single().expirationMillis).isEqualTo(expiration)
+      assertThat(viewModel.tagBlocksByTag["kotlin"]?.expirationMillis).isEqualTo(expiration)
       assertThat(repository.getTagBlocks().first().single().isPermanent).isTrue()
     }
 
@@ -282,14 +309,15 @@ class TagFilterViewModelTest {
   private fun filtersPage(
     blockedTags: Set<String> = emptySet(),
     authenticityToken: String = "filters-token",
+    tags: List<Tag> =
+      listOf(
+        Tag(tag = "android", description = "Android"),
+        Tag(tag = "kotlin", description = "Kotlin"),
+      ),
   ): FiltersPage =
     FiltersPage(
       authenticityToken = authenticityToken,
-      tags =
-        listOf(
-          Tag(tag = "android", description = "Android"),
-          Tag(tag = "kotlin", description = "Kotlin"),
-        ),
+      tags = tags,
       blockedTags = blockedTags,
     )
 }

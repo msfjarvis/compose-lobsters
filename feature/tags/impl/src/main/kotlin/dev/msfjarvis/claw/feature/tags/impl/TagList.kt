@@ -43,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.msfjarvis.claw.common.ui.ProgressBar
 import dev.msfjarvis.claw.core.NetworkState.Error
 import dev.msfjarvis.claw.core.NetworkState.Loading
@@ -65,8 +64,7 @@ fun TagList(
   viewModel: TagFilterViewModel = metroViewModel(key = "tag_filter"),
 ) {
   val allTagsState = viewModel.allTags
-  val filteredTags by viewModel.filteredTags.collectAsStateWithLifecycle(emptySet())
-  val tagBlocks by viewModel.tagBlocks.collectAsStateWithLifecycle(emptyList())
+  val tagBlocksByTag = viewModel.tagBlocksByTag
   var showDatePicker by rememberSaveable { mutableStateOf(false) }
   var selectedTagForDatePicker by rememberSaveable { mutableStateOf<String?>(null) }
   var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
@@ -200,58 +198,55 @@ fun TagList(
             wrap(FlexWrap.Wrap)
           },
         ) {
-          allTags
-            .sortedBy { it.tag }
-            .forEach { tag ->
-              val isSelected = filteredTags.contains(tag.tag)
-              val tagBlock = tagBlocks.find { it.tag == tag.tag }
+          allTags.forEach { tag ->
+            val tagBlock = tagBlocksByTag[tag.tag]
+            val isSelected = tagBlock != null
 
-              FilterChip(
-                selected = isSelected,
-                leadingIcon =
+            FilterChip(
+              selected = isSelected,
+              leadingIcon =
+                if (isSelected) {
+                  {
+                    Icon(
+                      imageVector =
+                        if (tagBlock.isPermanent == false) Icons.Filled.AccessTime
+                        else Icons.Filled.Block,
+                      contentDescription =
+                        if (tagBlock.isPermanent == false) "Temporary block" else "Permanent block",
+                      modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    )
+                  }
+                } else {
+                  null
+                },
+              onClick = {
+                if (isSelected) {
+                  viewModel.removeTagBlock(tag.tag)
+                } else {
+                  selectedTagForDatePicker = tag.tag
+                  showDatePicker = true
+                }
+              },
+              label = {
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                  Text(tag.tag)
                   if (isSelected) {
-                    {
-                      Icon(
-                        imageVector =
-                          if (tagBlock?.isPermanent == false) Icons.Filled.AccessTime
-                          else Icons.Filled.Block,
-                        contentDescription =
-                          if (tagBlock?.isPermanent == false) "Temporary block"
-                          else "Permanent block",
-                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    tagBlock.expirationMillis?.let { expirationMillis ->
+                      Text(
+                        text =
+                          stringResource(R.string.expirationmillis, formatDate(expirationMillis)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                       )
                     }
-                  } else {
-                    null
-                  },
-                onClick = {
-                  if (isSelected) {
-                    viewModel.removeTagBlock(tag.tag)
-                  } else {
-                    selectedTagForDatePicker = tag.tag
-                    showDatePicker = true
                   }
-                },
-                label = {
-                  Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                  ) {
-                    Text(tag.tag)
-                    if (isSelected && tagBlock != null) {
-                      tagBlock.expirationMillis?.let { expirationMillis ->
-                        Text(
-                          text =
-                            stringResource(R.string.expirationmillis, formatDate(expirationMillis)),
-                          style = MaterialTheme.typography.bodySmall,
-                          color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                      }
-                    }
-                  }
-                },
-              )
-            }
+                }
+              },
+            )
+          }
         }
       }
     }

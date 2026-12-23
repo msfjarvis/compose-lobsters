@@ -218,7 +218,13 @@ internal fun CommentEntry(
             }
           }
         }
-        .testTag("comment_entry")
+        .testTag(
+          when {
+            commentNode.children.isEmpty() -> "comment_entry"
+            isExpanded -> "comment_entry_with_replies"
+            else -> "comment_entry_collapsed"
+          }
+        )
         .combinedClickable(
           onClick = {
             if (isExpanded) {

@@ -16,6 +16,8 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import androidx.test.uiautomator.type
+import java.util.regex.Pattern
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -33,47 +35,52 @@ class FrameTimingJourneys {
 
   @Test
   fun feedFling_includingSharedBoundsRegistration() {
-    measureJourney {
+    measureJourney(prepare = { requireObject(By.res("comments_button")) }) {
       val feed = requireObject(By.res("feed_list"))
-      check(feed.fling(Direction.DOWN)) { "Feed did not scroll down; live feed is too short" }
-      check(feed.fling(Direction.UP)) { "Feed did not scroll back up; live feed is too short" }
+      check(feed.fling(Direction.DOWN)) { "Live feed was exhausted by the first fling" }
+      // A false return at the top is expected: the result means "can still scroll."
+      feed.fling(Direction.UP)
     }
   }
 
   @Test
   fun discussionScrollAndCollapseReexpand() {
-    measureJourney {
-      requireObject(By.res("comments_button")).click()
-      requireObject(By.res("comments_header"))
-      requireObject(By.res("comment_entry"))
+    measureJourney(
+      prepare = {
+        requireObject(By.res("comments_button")).click()
+        requireObject(By.res("comments_header"))
+        requireObject(By.res(Pattern.compile("comment_entry(_with_replies)?")))
+      }
+    ) {
       val comments = requireObject(By.res("comments_list"))
       repeat(3) {
         check(comments.scroll(Direction.DOWN, 0.8f)) {
-          "Discussion did not scroll down; live discussion is too short"
-        }
-        check(comments.scroll(Direction.UP, 0.8f)) {
-          "Discussion did not scroll back up; live discussion is too short"
+          "Live discussion is too short for the scrolling workload"
         }
       }
-      requireObject(By.res("comment_entry")).longClick()
-      device.waitForIdle()
-      requireObject(By.res("comment_entry")).click()
-      device.pressBack()
+      repeat(3) { comments.scroll(Direction.UP, 0.8f) }
+      requireObject(By.res("comment_entry_with_replies")).longClick()
+      requireObject(By.res("comment_entry_collapsed")).click()
+      check(wait(Until.gone(By.res("comment_entry_collapsed")), 5_000L)) {
+        "The collapsed comment did not re-expand"
+      }
     }
   }
 
   @Test
   fun searchTyping() {
-    measureJourney {
-      requireObject(By.desc("Search posts")).click()
-      val searchField = requireObject(By.clazz("android.widget.EditText"))
-      searchField.setText("compose")
-      searchField.setText("compose performance")
-      device.waitForIdle()
+    measureJourney(
+      prepare = {
+        requireObject(By.desc("Search posts")).click()
+        requireObject(By.clazz("android.widget.EditText").focused(true))
+      }
+    ) {
+      type("compose performance")
+      requireObject(By.clazz("android.widget.EditText").text("compose performance"))
     }
   }
 
-  private fun measureJourney(journey: UiDevice.() -> Unit) {
+  private fun measureJourney(prepare: UiDevice.() -> Unit, journey: UiDevice.() -> Unit) {
     benchmarkRule.measureRepeated(
       packageName = PACKAGE_NAME,
       metrics = listOf(FrameTimingMetric()),
@@ -83,6 +90,7 @@ class FrameTimingJourneys {
       setupBlock = {
         device.executeShellCommand("pm clear $PACKAGE_NAME")
         startActivityAndWait()
+        device.prepare()
         device.waitForIdle()
       },
     ) {

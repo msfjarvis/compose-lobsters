@@ -140,6 +140,113 @@ class CommentsHandlerTest {
       .inOrder()
   }
 
+  @Test
+  fun `collapsed parent retains nested collapse preference and total descendant count`() {
+    val handler = CommentsHandler()
+    val comments =
+      listOf(
+        comment("root"),
+        comment("child", parentComment = "root"),
+        comment("grandchild", parentComment = "child"),
+        comment("sibling", parentComment = "root"),
+      )
+
+    handler.createListNode(comments, SeenCommentsState.NoBaseline) { false }
+    handler.updateListNode("child", isExpanded = false)
+    handler.updateListNode("root", isExpanded = false)
+
+    assertThat(handler.listItems.value.map { it.comment.shortId }).containsExactly("root").inOrder()
+    assertThat(handler.listItems.value.single().descendantCount).isEqualTo(3)
+
+    handler.updateListNode("root", isExpanded = true)
+
+    assertThat(handler.listItems.value.map { it.comment.shortId })
+      .containsExactly("root", "child", "sibling")
+      .inOrder()
+    assertThat(handler.listItems.value[1].isExpanded).isFalse()
+    assertThat(handler.listItems.value[1].descendantCount).isEqualTo(1)
+  }
+
+  @Test
+  fun `unread updates preserve expansion state and reuse unaffected rows`() {
+    val handler = CommentsHandler()
+    handler.createListNode(
+      listOf(comment("root"), comment("child", parentComment = "root"), comment("other")),
+      SeenCommentsState.NoBaseline,
+    ) {
+      false
+    }
+    handler.updateListNode("root", isExpanded = false)
+    val before = handler.listItems.value
+    val unchangedRootRow = before.single { it.comment.shortId == "root" }
+
+    handler.updateUnreadStatus(
+      SeenCommentsState.BaselineLoaded(PostComments(postId = "post", commentIds = listOf("root")))
+    )
+
+    val after = handler.listItems.value
+    assertThat(after.map { it.comment.shortId }).containsExactly("root", "other").inOrder()
+    assertThat(after.single { it.comment.shortId == "root" }.isExpanded).isFalse()
+    assertThat(after.single { it.comment.shortId == "root" }.isUnread).isFalse()
+    assertThat(after.single { it.comment.shortId == "other" }.isUnread).isTrue()
+    assertThat(after.single { it.comment.shortId == "root" }).isSameInstanceAs(unchangedRootRow)
+    assertThat(after.single { it.comment.shortId == "other" }).isNotSameInstanceAs(before[1])
+  }
+
+  @Test
+  fun `expansion update reuses rows whose state did not change`() {
+    val handler = CommentsHandler()
+    handler.createListNode(
+      listOf(comment("root"), comment("child", parentComment = "root"), comment("other")),
+      SeenCommentsState.NoBaseline,
+    ) {
+      false
+    }
+    val before = handler.listItems.value
+    val otherRow = before.single { it.comment.shortId == "other" }
+
+    handler.updateListNode("root", isExpanded = false)
+
+    assertThat(handler.listItems.value.map { it.comment.shortId })
+      .containsExactly("root", "other")
+      .inOrder()
+    assertThat(handler.listItems.value.single { it.comment.shortId == "other" })
+      .isSameInstanceAs(otherRow)
+  }
+
+  @Test
+  fun `orphan before any root remains omitted`() {
+    val handler = CommentsHandler()
+    handler.createListNode(
+      listOf(comment("orphan", parentComment = "missing"), comment("root")),
+      SeenCommentsState.NoBaseline,
+    ) {
+      false
+    }
+
+    assertThat(handler.listItems.value.map { it.comment.shortId }).containsExactly("root").inOrder()
+  }
+
+  @Test
+  fun `missing parent retains prior attachment to the latest thread`() {
+    val handler = CommentsHandler()
+    handler.createListNode(
+      listOf(
+        comment("root"),
+        comment("child", parentComment = "root"),
+        comment("orphan", parentComment = "missing"),
+      ),
+      SeenCommentsState.NoBaseline,
+    ) {
+      false
+    }
+
+    assertThat(handler.listItems.value.map { it.comment.shortId })
+      .containsExactly("root", "child", "orphan")
+      .inOrder()
+    assertThat(handler.listItems.value.map { it.indentLevel }).containsExactly(1, 2, 3).inOrder()
+  }
+
   private fun PostComments(postId: String, commentIds: List<String>): Set<String> =
     commentIds.toSet()
 

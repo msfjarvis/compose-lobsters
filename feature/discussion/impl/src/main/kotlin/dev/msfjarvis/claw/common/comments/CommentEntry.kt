@@ -220,7 +220,7 @@ internal fun CommentEntry(
         }
         .testTag(
           when {
-            commentNode.children.isEmpty() -> "comment_entry"
+            commentNode.descendantCount == 0 -> "comment_entry"
             isExpanded -> "comment_entry_with_replies"
             else -> "comment_entry_collapsed"
           }
@@ -283,9 +283,9 @@ internal fun CommentEntry(
           )
         }
         Spacer(Modifier.weight(1f))
-        if (!isExpanded && commentNode.descendantCount() > 0) {
+        if (!isExpanded && commentNode.descendantCount > 0) {
           Text(
-            text = " +${commentNode.descendantCount()} ",
+            text = " +${commentNode.descendantCount} ",
             style = MaterialTheme.typography.labelLargeEmphasized,
             color = MaterialTheme.colorScheme.onTertiary,
             modifier =

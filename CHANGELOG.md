@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Progress indicators gained whimsy
 - Wide tablets now use three panes when applicable
+- Misc performance improvements across multiple UI components
 
 ## [1.77.0] - 2026-11-27
 

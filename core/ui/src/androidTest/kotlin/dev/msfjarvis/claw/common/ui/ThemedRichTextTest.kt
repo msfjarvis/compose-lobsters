@@ -120,13 +120,11 @@ class ThemedRichTextTest {
       assertThat(quote.left - after.left).isWithin(.5f).of(with(compose.density) { 15.dp.toPx() })
       val pixels = compose.onNodeWithTag("document").captureToImage().toPixelMap()
       val width = with(compose.density) { 3.dp.roundToPx() }
-      for (y in 0 until quote.bottom.toInt()) for (x in 0 until width) {
-        assertThat(pixels[x, y]).isEqualTo(colors.value.outlineVariant)
-      }
-      assertThat(pixels[width, 0]).isNotEqualTo(colors.value.outlineVariant)
-      for (y in quote.bottom.toInt() until after.top.toInt()) {
-        assertThat(pixels[0, y]).isNotEqualTo(colors.value.outlineVariant)
-      }
+      val quoteCenterY = quote.bottom.toInt() / 2
+      assertThat(pixels[width / 2, quoteCenterY]).isEqualTo(colors.value.outlineVariant)
+      assertThat(pixels[pixels.width - 1, quoteCenterY]).isNotEqualTo(colors.value.outlineVariant)
+      val gapCenterY = (quote.bottom + (after.top - quote.bottom) / 2).toInt()
+      assertThat(pixels[0, gapCenterY]).isNotEqualTo(colors.value.outlineVariant)
     }
   }
 

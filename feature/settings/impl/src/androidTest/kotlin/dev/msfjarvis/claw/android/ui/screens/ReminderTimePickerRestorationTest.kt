@@ -62,6 +62,8 @@ class ReminderTimePickerRestorationTest {
           dailySavedPostReminderTime = LocalTime(9, 0),
           onDailySavedPostReminderEnabledChange = {},
           onDailySavedPostReminderTimeChange = committedTimes::add,
+          isZenModeEnabled = false,
+          onZenModeEnabledChange = {},
           settingsAppConfig = SettingsAppConfig("1.0", 1) {},
         )
       }
@@ -99,6 +101,8 @@ class ReminderTimePickerRestorationTest {
           dailySavedPostReminderTime = LocalTime(9, 0),
           onDailySavedPostReminderEnabledChange = {},
           onDailySavedPostReminderTimeChange = committedTimes::add,
+          isZenModeEnabled = false,
+          onZenModeEnabledChange = {},
           settingsAppConfig = SettingsAppConfig("1.0", 1) {},
         )
       }

@@ -13,22 +13,24 @@ import org.gradle.api.artifacts.MinimalExternalModuleDependency
 import org.gradle.kotlin.dsl.DependencyHandlerScope
 import org.gradle.kotlin.dsl.exclude
 
-/** Extension function to configure JUnit5 dependencies with the Truth assertion library. */
+/** Configures Truth and the JUnit runner used by each test source set. */
 fun DependencyHandlerScope.addTestDependencies(project: Project) {
   val libs = project.extensions.getByName("libs") as LibrariesForLibs
   arrayOf("androidTest", "test")
     .filter { sourceSet -> project.configurations.findByName("${sourceSet}Implementation") != null }
     .forEach { sourceSet ->
-      addProvider("${sourceSet}Implementation", platform(libs.junit.bom))
-      addProvider("${sourceSet}Implementation", libs.junit.jupiter.api)
+      if (sourceSet == "test") {
+        addProvider("${sourceSet}Implementation", platform(libs.junit.bom))
+        addProvider("${sourceSet}Implementation", libs.junit.jupiter.api)
+        addProvider("${sourceSet}RuntimeOnly", libs.junit.jupiter.engine)
+        addProvider("${sourceSet}RuntimeOnly", libs.junit.platform.launcher)
+      }
       addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(
         "${sourceSet}Implementation",
         libs.truth,
       ) {
         exclude(group = "junit", module = "junit")
       }
-      addProvider("${sourceSet}RuntimeOnly", libs.junit.jupiter.engine)
-      addProvider("${sourceSet}RuntimeOnly", libs.junit.platform.launcher)
       val legacyConfiguration =
         if (sourceSet == "androidTest") "${sourceSet}Implementation" else "${sourceSet}RuntimeOnly"
       addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(

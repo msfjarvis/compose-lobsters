@@ -20,6 +20,15 @@ android {
   buildFeatures.buildConfig = true
 }
 
+androidComponents {
+  beforeVariants { variant ->
+    // Widgets currently has only JVM tests; don't assemble an empty instrumentation app.
+    if (!layout.projectDirectory.dir("src/androidTest").asFile.isDirectory) {
+      variant.enableAndroidTest = false
+    }
+  }
+}
+
 dependencies {
   api(projects.core.common)
   api(projects.core.work.api)

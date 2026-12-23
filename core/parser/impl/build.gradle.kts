@@ -15,10 +15,7 @@ plugins {
   alias(libs.plugins.zipline)
 }
 
-android {
-  namespace = "dev.msfjarvis.claw.core.parser.impl"
-  defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-}
+android { namespace = "dev.msfjarvis.claw.core.parser.impl" }
 
 dependencies {
   api(projects.core.parser.api)
@@ -34,10 +31,6 @@ dependencies {
   implementation(libs.zipline.loader)
 
   testImplementation(libs.kotlinx.coroutines.test)
-
-  androidTestImplementation(libs.androidx.monitor)
-
-  androidTestRuntimeOnly(libs.androidx.test.runner)
 
   addTestDependencies(project)
 }

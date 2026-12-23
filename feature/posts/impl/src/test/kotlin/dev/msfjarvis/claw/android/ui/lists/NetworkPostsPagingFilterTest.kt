@@ -6,7 +6,10 @@
  */
 package dev.msfjarvis.claw.android.ui.lists
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.testing.asPagingSourceFactory
 import androidx.paging.testing.asSnapshot
 import com.google.common.truth.Truth.assertThat
 import dev.msfjarvis.claw.model.Discussion
@@ -41,6 +44,26 @@ class NetworkPostsPagingFilterTest {
 
     assertThat(onlyFirst.map(UIPost::shortId)).containsExactly("first")
     assertThat(onlySecond.map(UIPost::shortId)).containsExactly("second")
+  }
+
+  @Test
+  fun `reaches posts after an entirely blocked initial page`() = runTest {
+    val posts =
+      List(4) { post("blocked-$it", tags = listOf("blocked")) } +
+        post("visible", tags = listOf("kotlin"))
+    val data =
+      Pager(
+          PagingConfig(pageSize = 2, initialLoadSize = 2, enablePlaceholders = false),
+          pagingSourceFactory = posts.asPagingSourceFactory(),
+        )
+        .flow
+
+    val filtered =
+      data.filterBlockedPosts(persistentSetOf("blocked")).asSnapshot {
+        appendScrollWhile { true }
+      }
+
+    assertThat(filtered.map(UIPost::shortId)).containsExactly("visible")
   }
 
   private fun post(shortId: String, tags: List<String>) =

@@ -83,7 +83,12 @@ fun NetworkPosts(
   modifier: Modifier = Modifier,
   isZenModeEnabled: Boolean = false,
 ) {
-  ReportDrawnWhen { lazyPagingItems.itemCount > 0 }
+  ReportDrawnWhen {
+    val loadState = lazyPagingItems.loadState
+    sourcePagingItems.itemCount > 0 ||
+      loadState.refresh is LoadState.Error ||
+      (loadState.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached)
+  }
   val refreshLoadState by rememberUpdatedState(lazyPagingItems.loadState.refresh)
   val state = rememberPullToRefreshState()
   PullToRefreshBox(
@@ -121,8 +126,9 @@ fun NetworkPosts(
         contentPadding = contentPadding,
         state = listState,
       ) {
+        // Search persists raw Paging positions; don't insert chrome ahead of its rows.
         if (lazyPagingItems.loadState.prepend is LoadState.Error) {
-          item(key = "prepend_error") {
+          item(key = "prepend_error", contentType = "load-error") {
             Column(
               Modifier.fillMaxWidth().padding(16.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
@@ -133,7 +139,7 @@ fun NetworkPosts(
           }
         }
         if (lazyPagingItems.loadState.prepend == LoadState.Loading) {
-          item(key = "prepend_progressbar") {
+          item(key = "prepend_progressbar", contentType = "loading") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
               ProgressBar(
                 modifier =
@@ -173,12 +179,11 @@ fun NetworkPosts(
           filteredTags.isNotEmpty() &&
             sourcePagingItems.itemSnapshotList.items.isNotEmpty() &&
             lazyPagingItems.loadState.append.endOfPaginationReached &&
-            (lazyPagingItems.itemCount == 0 ||
-              sourcePagingItems.itemSnapshotList.items.all { post ->
-                post.tags.any(filteredTags::contains)
-              })
+            sourcePagingItems.itemSnapshotList.items.all { post ->
+              post.tags.any(filteredTags::contains)
+            }
         ) {
-          item {
+          item(key = "all_posts_filtered", contentType = "empty") {
             Box(Modifier.fillParentMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
               Text(stringResource(R.string.all_posts_filtered))
             }
@@ -187,16 +192,17 @@ fun NetworkPosts(
         if (
           lazyPagingItems.itemCount == 0 &&
             refreshLoadState is LoadState.NotLoading &&
+            lazyPagingItems.loadState.append.endOfPaginationReached &&
             (filteredTags.isEmpty() || sourcePagingItems.itemSnapshotList.items.isEmpty())
         ) {
-          item {
+          item(key = "no_posts", contentType = "empty") {
             Box(Modifier.fillParentMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
               Text(stringResource(R.string.no_posts))
             }
           }
         }
         if (lazyPagingItems.loadState.append is LoadState.Error) {
-          item(key = "append_error") {
+          item(key = "append_error", contentType = "load-error") {
             Column(
               Modifier.fillMaxWidth().padding(16.dp),
               horizontalAlignment = Alignment.CenterHorizontally,
@@ -207,7 +213,7 @@ fun NetworkPosts(
           }
         }
         if (lazyPagingItems.loadState.append == LoadState.Loading) {
-          item(key = "progressbar") {
+          item(key = "progressbar", contentType = "loading") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
               ProgressBar(
                 modifier =

@@ -13,8 +13,10 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.msfjarvis.claw.android.ui.lists.DatabasePosts
 import dev.msfjarvis.claw.android.ui.lists.NetworkPosts
@@ -49,9 +51,10 @@ fun postsNavigationEntryContributor(
     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { Placeholder() })
   ) {
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Hottest) {
+      val sourceItems = hottestPosts.collectAsLazyPagingItems()
       NetworkPosts(
-        lazyPagingItems = hottestPosts.filterBlockedPosts(filteredTags).collectAsLazyPagingItems(),
-        sourcePagingItems = hottestPosts.collectAsLazyPagingItems(),
+        lazyPagingItems = collectFilteredPosts(hottestPosts, sourceItems, filteredTags),
+        sourcePagingItems = sourceItems,
         listState = hottestListState,
         postActions = postActions,
         contentPadding = contentPadding,
@@ -64,9 +67,10 @@ fun postsNavigationEntryContributor(
     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { Placeholder() })
   ) {
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Newest) {
+      val sourceItems = newestPosts.collectAsLazyPagingItems()
       NetworkPosts(
-        lazyPagingItems = newestPosts.filterBlockedPosts(filteredTags).collectAsLazyPagingItems(),
-        sourcePagingItems = newestPosts.collectAsLazyPagingItems(),
+        lazyPagingItems = collectFilteredPosts(newestPosts, sourceItems, filteredTags),
+        sourcePagingItems = sourceItems,
         listState = newestListState,
         postActions = postActions,
         contentPadding = contentPadding,
@@ -86,6 +90,17 @@ fun postsNavigationEntryContributor(
       )
     }
   }
+}
+
+@Composable
+private fun collectFilteredPosts(
+  posts: Flow<PagingData<UIPost>>,
+  sourceItems: LazyPagingItems<UIPost>,
+  filteredTags: ImmutableSet<String>,
+): LazyPagingItems<UIPost> {
+  if (filteredTags.isEmpty()) return sourceItems
+  val filtered = remember(posts, filteredTags) { posts.filterBlockedPosts(filteredTags) }
+  return filtered.collectAsLazyPagingItems()
 }
 
 @Composable

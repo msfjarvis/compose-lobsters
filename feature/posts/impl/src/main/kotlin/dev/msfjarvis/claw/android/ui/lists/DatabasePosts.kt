@@ -80,7 +80,7 @@ fun DatabasePosts(
         modifier = Modifier.fillMaxSize(),
       ) {
         items.forEach { (month, posts) ->
-          stickyHeader(contentType = "month-header") {
+          stickyHeader(key = "saved-month:$month", contentType = "month-header") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
               MonthHeader(
                 label = month,

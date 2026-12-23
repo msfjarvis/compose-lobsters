@@ -28,8 +28,11 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -159,8 +162,14 @@ fun NetworkPosts(
         ) { index ->
           val item = lazyPagingItems[index]
           if (item != null) {
-            val isSaved = postActions.isPostSaved(item)
-            val isRead = postActions.isPostRead(item)
+            val isSaved by
+              remember(postActions, item) {
+                derivedStateOf(structuralEqualityPolicy()) { postActions.isPostSaved(item) }
+              }
+            val isRead by
+              remember(postActions, item) {
+                derivedStateOf(structuralEqualityPolicy()) { postActions.isPostRead(item) }
+              }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
               Column(Modifier.widthIn(max = FeedMaxWidth).fillMaxWidth()) {
                 LobstersListItem(

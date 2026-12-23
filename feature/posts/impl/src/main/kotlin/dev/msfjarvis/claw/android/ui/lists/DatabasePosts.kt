@@ -7,7 +7,6 @@
 package dev.msfjarvis.claw.android.ui.lists
 
 import androidx.activity.compose.ReportDrawn
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +28,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,7 +42,6 @@ import dev.msfjarvis.claw.feature.posts.impl.R
 import dev.msfjarvis.claw.model.UIPost
 import kotlinx.collections.immutable.ImmutableMap
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DatabasePosts(
   items: ImmutableMap<String, List<UIPost>>,
@@ -87,8 +89,14 @@ fun DatabasePosts(
             }
           }
           items(items = posts, key = { it.shortId }, contentType = { "LobstersItem" }) { item ->
-            val isSaved = postActions.isPostSaved(item)
-            val isRead = postActions.isPostRead(item)
+            val isSaved by
+              remember(postActions, item) {
+                derivedStateOf(structuralEqualityPolicy()) { postActions.isPostSaved(item) }
+              }
+            val isRead by
+              remember(postActions, item) {
+                derivedStateOf(structuralEqualityPolicy()) { postActions.isPostRead(item) }
+              }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
               Column(Modifier.widthIn(max = FeedMaxWidth).fillMaxWidth()) {
                 LobstersListItem(

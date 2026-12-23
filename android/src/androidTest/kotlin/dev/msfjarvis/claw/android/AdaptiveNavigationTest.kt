@@ -102,7 +102,9 @@ class AdaptiveNavigationTest {
           .assertIsDisplayed()
           .getUnclippedBoundsInRoot()
       check(back.left + back.right == logo.left + logo.right)
-      check(back.right <= compose.onNodeWithText("Claw").getUnclippedBoundsInRoot().left)
+      val title =
+        compose.onNodeWithText(context.getString(R.string.app_name)).getUnclippedBoundsInRoot()
+      check(back.right <= title.left)
       compose.onNodeWithText("Tag filtering").performClick()
       compose.waitUntil(timeoutMillis = 30_000) {
         compose

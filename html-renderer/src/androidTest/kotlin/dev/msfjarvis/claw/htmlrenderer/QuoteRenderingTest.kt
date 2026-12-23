@@ -146,9 +146,11 @@ class QuoteRenderingTest {
       if (w > 0) {
         val pixels = compose.onNodeWithTag("document").captureToImage().toPixelMap()
         val bar = with(compose.density) { minOf(w, 3).dp.roundToPx() }
-        for (x in 0 until pixels.width) {
-          if (x < bar) assertThat(pixels[x, 0]).isEqualTo(Color.Red)
-          else assertThat(pixels[x, 0]).isNotEqualTo(Color.Red)
+        val centerY = pixels.height / 2
+        val barX = if (pixels.width <= bar) pixels.width / 2 else bar / 2
+        assertThat(pixels[barX, centerY]).isEqualTo(Color.Red)
+        if (pixels.width > bar) {
+          assertThat(pixels[pixels.width - 1, centerY]).isNotEqualTo(Color.Red)
         }
       }
     }

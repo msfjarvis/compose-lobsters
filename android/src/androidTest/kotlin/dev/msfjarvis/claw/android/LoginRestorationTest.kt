@@ -79,19 +79,29 @@ class LoginRestorationTest {
       return result
     }
     compose.waitUntil(10_000) { onUi { webView() != null } }
+    val expectedUrl = "about:blank#/login/restored"
     lateinit var original: WebView
     compose.runOnIdle {
       original = checkNotNull(webView())
       original.stopLoading()
-      original.loadUrl("about:blank#/login/restored")
+      original.loadUrl(expectedUrl)
     }
-    compose.waitUntil(10_000) { onUi { webView()?.url == "about:blank#/login/restored" } }
+    compose.waitUntil(10_000) {
+      onUi { original.copyBackForwardList().currentItem?.url == expectedUrl }
+    }
     restoration.emulateSavedInstanceStateRestore()
-    compose.waitUntil(10_000) { onUi { webView() != null && webView() !== original } }
+    compose.waitUntil(10_000) {
+      onUi {
+        val restored = webView()
+        restored != null &&
+          restored !== original &&
+          restored.copyBackForwardList().currentItem?.url == expectedUrl
+      }
+    }
     compose.runOnIdle {
       val restored = checkNotNull(webView())
       assertNotSame(original, restored)
-      assertEquals("about:blank#/login/restored", restored.copyBackForwardList().currentItem?.url)
+      assertEquals(expectedUrl, restored.copyBackForwardList().currentItem?.url)
     }
   }
 

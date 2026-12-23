@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.msfjarvis.claw.android.ui.navigation.TagFiltering
@@ -280,6 +281,7 @@ fun SettingsScreen(
           Switch(
             checked = isDailySavedPostReminderEnabled,
             onCheckedChange = onDailySavedPostReminderEnabledChange,
+            modifier = Modifier.testTag("daily_saved_post_reminder_switch"),
           )
         },
       ) {

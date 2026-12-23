@@ -58,6 +58,15 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+    # Assemble test APKs to catch compilation, manifest, and packaging regressions
+    # without starting emulator-dependent tests on CI.
+    - name: Build Android test and benchmark APKs
+      run: >-
+        ./gradlew --no-configuration-cache --stacktrace -PslimTests
+        assembleDebugAndroidTest
+        :android:assembleFossDebugAndroidTest :android:assembleGplayDebugAndroidTest
+        :benchmark:assembleFossBenchmarkBenchmark :benchmark:assembleGplayBenchmarkBenchmark
+
     - name: (Fail-only) Upload test report
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

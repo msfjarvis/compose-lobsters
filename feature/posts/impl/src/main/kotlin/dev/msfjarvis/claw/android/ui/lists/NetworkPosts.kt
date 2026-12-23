@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -41,6 +40,7 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
+import androidx.paging.filter
 import dev.msfjarvis.claw.common.posts.PostActions
 import dev.msfjarvis.claw.common.theme.LobstersTheme
 import dev.msfjarvis.claw.common.ui.NetworkError
@@ -50,14 +50,32 @@ import dev.msfjarvis.claw.feature.posts.impl.R
 import dev.msfjarvis.claw.model.UIPost
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 internal val FeedMaxWidth = 720.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Removes blocked posts from PagingData so filtered entries do not occupy lazy-list slots. */
+internal fun Flow<PagingData<UIPost>>.filterBlockedPosts(
+  filteredTags: ImmutableSet<String>
+): Flow<PagingData<UIPost>> = map { pagingData ->
+  if (filteredTags.isEmpty()) pagingData
+  else
+    pagingData.filter { post ->
+      post.tags.none(filteredTags::contains)
+    }
+}
+
+/**
+ * [lazyPagingItems] is the data being displayed, containing filtered posts after applying tag
+ * blocks. [sourcePagingItems] is unfiltered, and is used to cross-check whether filtering is making
+ * [lazyPagingItems] empty.
+ */
 @Composable
 fun NetworkPosts(
   lazyPagingItems: LazyPagingItems<UIPost>,
+  sourcePagingItems: LazyPagingItems<UIPost>,
   listState: LazyListState,
   postActions: PostActions,
   contentPadding: PaddingValues,
@@ -103,6 +121,30 @@ fun NetworkPosts(
         contentPadding = contentPadding,
         state = listState,
       ) {
+        if (lazyPagingItems.loadState.prepend is LoadState.Error) {
+          item(key = "prepend_error") {
+            Column(
+              Modifier.fillMaxWidth().padding(16.dp),
+              horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+              Text(stringResource(R.string.failed_to_load_more_posts))
+              Button(onClick = { lazyPagingItems.retry() }) { Text(stringResource(R.string.retry)) }
+            }
+          }
+        }
+        if (lazyPagingItems.loadState.prepend == LoadState.Loading) {
+          item(key = "prepend_progressbar") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+              ProgressBar(
+                modifier =
+                  Modifier.widthIn(max = FeedMaxWidth)
+                    .fillMaxWidth()
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .padding(vertical = 16.dp)
+              )
+            }
+          }
+        }
         items(
           count = lazyPagingItems.itemCount,
           // Intentionally keyed on just the index to avoid crashes
@@ -111,32 +153,30 @@ fun NetworkPosts(
         ) { index ->
           val item = lazyPagingItems[index]
           if (item != null) {
-            val shouldShowPost = item.tags.none { tag -> filteredTags.contains(tag) }
-            if (shouldShowPost) {
-              val isSaved = postActions.isPostSaved(item)
-              val isRead = postActions.isPostRead(item)
-              Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                Column(Modifier.widthIn(max = FeedMaxWidth).fillMaxWidth()) {
-                  LobstersListItem(
-                    item = item,
-                    isSaved = isSaved,
-                    isRead = isRead,
-                    postActions = postActions,
-                    isZenModeEnabled = isZenModeEnabled,
-                  )
-                  HorizontalDivider()
-                }
+            val isSaved = postActions.isPostSaved(item)
+            val isRead = postActions.isPostRead(item)
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+              Column(Modifier.widthIn(max = FeedMaxWidth).fillMaxWidth()) {
+                LobstersListItem(
+                  item = item,
+                  isSaved = isSaved,
+                  isRead = isRead,
+                  postActions = postActions,
+                  isZenModeEnabled = isZenModeEnabled,
+                )
+                HorizontalDivider()
               }
             }
           }
         }
         if (
-          lazyPagingItems.itemCount > 0 &&
-            filteredTags.isNotEmpty() &&
+          filteredTags.isNotEmpty() &&
+            sourcePagingItems.itemSnapshotList.items.isNotEmpty() &&
             lazyPagingItems.loadState.append.endOfPaginationReached &&
-            lazyPagingItems.itemSnapshotList.items.all { post ->
-              post.tags.any { it in filteredTags }
-            }
+            (lazyPagingItems.itemCount == 0 ||
+              sourcePagingItems.itemSnapshotList.items.all { post ->
+                post.tags.any(filteredTags::contains)
+              })
         ) {
           item {
             Box(Modifier.fillParentMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -144,7 +184,11 @@ fun NetworkPosts(
             }
           }
         }
-        if (lazyPagingItems.itemCount == 0 && refreshLoadState is LoadState.NotLoading) {
+        if (
+          lazyPagingItems.itemCount == 0 &&
+            refreshLoadState is LoadState.NotLoading &&
+            (filteredTags.isEmpty() || sourcePagingItems.itemSnapshotList.items.isEmpty())
+        ) {
           item {
             Box(Modifier.fillParentMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
               Text(stringResource(R.string.no_posts))
@@ -188,6 +232,7 @@ private fun ListPreview() {
   LobstersTheme {
     NetworkPosts(
       lazyPagingItems = flow.collectAsLazyPagingItems(),
+      sourcePagingItems = flow.collectAsLazyPagingItems(),
       listState = rememberLazyListState(),
       postActions = TEST_POST_ACTIONS,
       contentPadding = PaddingValues(),

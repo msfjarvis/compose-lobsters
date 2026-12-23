@@ -413,6 +413,7 @@ fun LobstersPostsScreen(
           ) { listModifier ->
             NetworkPosts(
               lazyPagingItems = searchResults,
+              sourcePagingItems = searchResults,
               listState = searchResultsListState,
               postActions = postActions,
               filteredTags = filteredTags,

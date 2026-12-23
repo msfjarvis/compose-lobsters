@@ -61,6 +61,7 @@ dependencies {
   implementation(libs.okhttp.core)
   implementation(libs.swipe)
 
+  testImplementation(libs.androidx.paging.testing)
   testImplementation(libs.kotlinx.coroutines.test)
 
   androidTestImplementation(libs.androidx.compose.ui.test)

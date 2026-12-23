@@ -18,6 +18,7 @@ import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.msfjarvis.claw.android.ui.lists.DatabasePosts
 import dev.msfjarvis.claw.android.ui.lists.NetworkPosts
+import dev.msfjarvis.claw.android.ui.lists.filterBlockedPosts
 import dev.msfjarvis.claw.android.ui.navigation.Hottest
 import dev.msfjarvis.claw.android.ui.navigation.Newest
 import dev.msfjarvis.claw.android.ui.navigation.Saved
@@ -49,7 +50,8 @@ fun postsNavigationEntryContributor(
   ) {
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Hottest) {
       NetworkPosts(
-        lazyPagingItems = hottestPosts.collectAsLazyPagingItems(),
+        lazyPagingItems = hottestPosts.filterBlockedPosts(filteredTags).collectAsLazyPagingItems(),
+        sourcePagingItems = hottestPosts.collectAsLazyPagingItems(),
         listState = hottestListState,
         postActions = postActions,
         contentPadding = contentPadding,
@@ -63,7 +65,8 @@ fun postsNavigationEntryContributor(
   ) {
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Newest) {
       NetworkPosts(
-        lazyPagingItems = newestPosts.collectAsLazyPagingItems(),
+        lazyPagingItems = newestPosts.filterBlockedPosts(filteredTags).collectAsLazyPagingItems(),
+        sourcePagingItems = newestPosts.collectAsLazyPagingItems(),
         listState = newestListState,
         postActions = postActions,
         contentPadding = contentPadding,

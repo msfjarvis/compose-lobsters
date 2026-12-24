@@ -37,7 +37,7 @@ class LobstersPagingSource(
           itemsBefore = (page - 1) * PAGE_SIZE,
           data = result.value.map(LobstersPost::toUIPost),
           prevKey = if (page == STARTING_PAGE_INDEX) null else page - 1,
-          nextKey = page + 1,
+          nextKey = if (result.value.isEmpty()) null else page + 1,
         )
       is Failure.NetworkFailure -> LoadResult.Error(result.error)
       is Failure.UnknownFailure -> LoadResult.Error(result.error)

@@ -20,6 +20,8 @@ class AndroidScreenshotPlugin : Plugin<Project> {
       project.extensions.configure<LibraryExtension> {
         testOptions.screenshotTests.create("previewTest") {
           engineVersion = libs.versions.screenshot.get()
+          // Allow minor Linux/macOS rendering differences in the checked-in references.
+          imageDifferenceThreshold = 0.0004f
           targetVariants.add("debug")
           dependencies {
             implementation.add(libs.screenshot.validation.api)

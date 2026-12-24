@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
@@ -217,6 +218,13 @@ internal fun CommentEntry(
             }
           }
         }
+        .testTag(
+          when {
+            commentNode.descendantCount == 0 -> "comment_entry"
+            isExpanded -> "comment_entry_with_replies"
+            else -> "comment_entry_collapsed"
+          }
+        )
         .combinedClickable(
           onClick = {
             if (isExpanded) {
@@ -275,9 +283,9 @@ internal fun CommentEntry(
           )
         }
         Spacer(Modifier.weight(1f))
-        if (!isExpanded && commentNode.descendantCount() > 0) {
+        if (!isExpanded && commentNode.descendantCount > 0) {
           Text(
-            text = " +${commentNode.descendantCount()} ",
+            text = " +${commentNode.descendantCount} ",
             style = MaterialTheme.typography.labelLargeEmphasized,
             color = MaterialTheme.colorScheme.onTertiary,
             modifier =

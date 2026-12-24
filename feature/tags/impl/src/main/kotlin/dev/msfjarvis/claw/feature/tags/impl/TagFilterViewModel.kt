@@ -61,6 +61,9 @@ class TagFilterViewModel(
       .map { blocks -> blocks.mapTo(mutableSetOf()) { it.tag }.toPersistentSet() }
       .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet<String>().toPersistentSet())
 
+  var tagBlocksByTag by mutableStateOf<Map<String, TagBlock>>(emptyMap())
+    private set
+
   var allTags by mutableStateOf<NetworkState>(NetworkState.Loading)
     private set
 
@@ -155,7 +158,7 @@ class TagFilterViewModel(
     }
     initialBlocks = mergedBlocks
     setDraft(mergedBlocks)
-    return page.tags.toImmutableList()
+    return page.tags.sortedBy { it.tag }.toImmutableList()
   }
 
   private suspend fun persistDraft() {
@@ -189,6 +192,7 @@ class TagFilterViewModel(
   private fun setDraft(blocks: List<TagBlock>) {
     val normalized = blocks.normalized()
     tagBlocks.value = normalized
+    tagBlocksByTag = normalized.associateBy { it.tag }
     isDirty = normalized != initialBlocks
   }
 

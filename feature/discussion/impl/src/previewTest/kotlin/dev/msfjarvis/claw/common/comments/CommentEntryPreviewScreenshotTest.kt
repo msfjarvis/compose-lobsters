@@ -71,44 +71,21 @@ private class CommentEntryPreviewParameterProvider :
 
 private fun previewCommentNode(isUpvoted: Boolean = false, hasChildren: Boolean = false) =
   CommentNode(
-      comment =
-        Comment(
-          shortId = "preview-comment",
-          comment =
-            "<p>This is a preview comment with enough content to evaluate spacing, metadata, and future vote affordances.</p>",
-          score = 42,
-          timestamp = Clock.System.now(),
-          edited = false,
-          parentComment = null,
-          sourceStoryId = "preview-story",
-          user = "Alice",
-          isUpvoted = isUpvoted,
-        ),
-      isPostAuthor = false,
-      isUnread = true,
-      indentLevel = 0,
-    )
-    .also { parent ->
-      if (hasChildren) {
-        parent.addChild(
-          CommentNode(
-            comment =
-              Comment(
-                shortId = "preview-child-comment",
-                comment =
-                  "<p>This child comment helps preview expanded and collapsed thread states.</p>",
-                score = 7,
-                timestamp = Clock.System.now(),
-                edited = false,
-                parentComment = parent.comment.shortId,
-                sourceStoryId = "preview-story",
-                user = "Bob",
-                isUpvoted = false,
-              ),
-            isPostAuthor = false,
-            isUnread = false,
-            indentLevel = 1,
-          )
-        )
-      }
-    }
+    comment =
+      Comment(
+        shortId = "preview-comment",
+        comment =
+          "<p>This is a preview comment with enough content to evaluate spacing, metadata, and future vote affordances.</p>",
+        score = 42,
+        timestamp = Clock.System.now(),
+        edited = false,
+        parentComment = null,
+        sourceStoryId = "preview-story",
+        user = "Alice",
+        isUpvoted = isUpvoted,
+      ),
+    isPostAuthor = false,
+    isUnread = true,
+    indentLevel = 0,
+    descendantCount = if (hasChildren) 1 else 0,
+  )

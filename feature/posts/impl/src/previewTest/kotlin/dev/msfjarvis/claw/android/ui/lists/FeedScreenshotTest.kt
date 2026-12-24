@@ -37,6 +37,7 @@ private fun FeedScreenScreenshot() {
     LobstersTheme {
       NetworkPosts(
         lazyPagingItems = items,
+        sourcePagingItems = items,
         listState = rememberLazyListState(),
         postActions = TEST_POST_ACTIONS,
         contentPadding = PaddingValues(),

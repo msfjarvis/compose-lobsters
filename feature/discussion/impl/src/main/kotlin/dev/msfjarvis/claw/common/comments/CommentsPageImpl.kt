@@ -101,8 +101,8 @@ internal fun CommentsPageInternal(
         )
       }
 
-  LaunchedEffect(key1 = details, key2 = seenCommentsState, key3 = isZenModeEnabled) {
-    if (!isZenModeEnabled && details != null && seenCommentsState != SeenCommentsState.Loading) {
+  LaunchedEffect(key1 = details, key2 = isZenModeEnabled) {
+    if (!isZenModeEnabled && details != null) {
       createCommentNodes(details, seenCommentsState)
     }
   }
@@ -140,12 +140,12 @@ internal fun CommentsPageInternal(
   Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("comments_list"),
         contentPadding = contentPadding,
         state = commentListState,
       ) {
         if (displayedHeader != null) {
-          item(key = "post_header") {
+          item(key = "chrome/post-header", contentType = "chrome") {
             CenteredCommentContent {
               CommentsHeader(
                 header = displayedHeader,
@@ -159,11 +159,11 @@ internal fun CommentsPageInternal(
         }
 
         if (isZenModeEnabled) {
-          item(key = "zen_mode_notice") {
+          item(key = "chrome/zen-mode-notice", contentType = "chrome") {
             CenteredCommentContent { ZenModeNotice() }
           }
         } else if (networkState is NetworkState.Error) {
-          item {
+          item(key = "chrome/network-error", contentType = "chrome") {
             CenteredCommentContent {
               Box(
                 modifier = Modifier.fillMaxWidth().padding(32.dp),
@@ -174,7 +174,7 @@ internal fun CommentsPageInternal(
             }
           }
         } else if (details == null || seenCommentsState == SeenCommentsState.Loading) {
-          item {
+          item(key = "chrome/loading", contentType = "chrome") {
             CenteredCommentContent {
               Box(
                 modifier =
@@ -188,7 +188,7 @@ internal fun CommentsPageInternal(
             }
           }
         } else if (commentNodes.isNotEmpty()) {
-          item(key = "comments_header") {
+          item(key = "chrome/comments-label", contentType = "chrome") {
             CenteredCommentContent {
               Text(
                 text = stringResource(R.string.comments_label),
@@ -198,7 +198,11 @@ internal fun CommentsPageInternal(
             }
           }
 
-          items(items = commentNodes, key = { node -> node.comment.shortId }) { node ->
+          items(
+            items = commentNodes,
+            key = { node -> "discussion/comment/${node.comment.shortId}" },
+            contentType = { "discussion/comment" },
+          ) { node ->
             CenteredCommentContent {
               NodeBox(
                 node = node,
@@ -214,11 +218,11 @@ internal fun CommentsPageInternal(
             }
           }
 
-          item(key = "bottom_spacer") {
+          item(key = "chrome/bottom-spacer", contentType = "chrome") {
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
           }
         } else {
-          item {
+          item(key = "chrome/no-comments", contentType = "chrome") {
             CenteredCommentContent {
               Text(
                 text = stringResource(R.string.no_comments),

@@ -17,6 +17,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dev.msfjarvis.claw.android.paging.LobstersPagingSource
 import dev.msfjarvis.claw.api.LobstersApi
+import dev.msfjarvis.claw.core.coroutines.DefaultDispatcher
 import dev.msfjarvis.claw.feature.posts.api.PostPagingConfig.PAGE_SIZE
 import dev.msfjarvis.claw.feature.posts.api.PostPagingConfig.STARTING_PAGE_INDEX
 import dev.msfjarvis.claw.feature.posts.api.SavedPosts
@@ -30,8 +31,10 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
@@ -48,6 +51,7 @@ class PostsViewModel(
   private val savedPosts: SavedPosts,
   private val savedPostsUpdateNotifier: SavedPostsUpdateNotifier,
   private val linkMetadataRepository: LinkMetadataRepository,
+  @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
   val hottestPosts: Flow<PagingData<UIPost>> by lazy {
     Pager(
@@ -74,14 +78,18 @@ class PostsViewModel(
   }
 
   val savedPostsByMonth =
-    savedPosts.savedPostsSortedByDate.map { posts ->
-      posts
-        .groupBy { post ->
-          val time = post.createdAt.toLocalDateTime()
-          "${time.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${time.year}"
-        }
-        .toImmutableMap()
-    }
+    savedPosts.savedPostsSortedByDate
+      .map { posts ->
+        posts
+          .groupBy { post ->
+            val time = post.createdAt.toLocalDateTime()
+            "${time.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${time.year}"
+          }
+          .toImmutableMap()
+      }
+      .flowOn(defaultDispatcher)
+
+  val savedPostsCount = savedPosts.savedPostsCount
 
   private var readPosts by mutableStateOf(emptySet<String>())
   private var savedPostIds by mutableStateOf(emptySet<String>())

@@ -19,7 +19,7 @@ permissions: {}
 jobs:
   check:
     name: Verify
-    runs-on: macos-26
+    runs-on: ubuntu-26.04
     permissions:
       contents: write # Submit dependency graph snapshots
     steps:
@@ -72,11 +72,13 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
           name: Test report
-          path: '**/build/reports/tests/**'
+          path: |
+            **/build/reports/tests/**
+            **/build/intermediates/**/test*PreviewTest*TestSuite/results/**
 
   dependency-review:
     name: Review dependencies
-    runs-on: macos-26
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     if: "github.event_name == 'push' && github.event.ref != 'refs/heads/main'"
@@ -96,7 +98,7 @@ jobs:
 
   release-app:
     name: Build release app
-    runs-on: macos-26
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     needs:

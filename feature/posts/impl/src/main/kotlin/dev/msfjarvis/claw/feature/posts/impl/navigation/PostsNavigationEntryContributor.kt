@@ -13,11 +13,16 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.msfjarvis.claw.android.ui.lists.DatabasePosts
 import dev.msfjarvis.claw.android.ui.lists.NetworkPosts
+import dev.msfjarvis.claw.android.ui.lists.filterBlockedPosts
 import dev.msfjarvis.claw.android.ui.navigation.Hottest
 import dev.msfjarvis.claw.android.ui.navigation.Newest
 import dev.msfjarvis.claw.android.ui.navigation.Saved
@@ -28,6 +33,7 @@ import dev.msfjarvis.claw.model.UIPost
 import dev.msfjarvis.claw.navigation.api.NavigationEntryContributor
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.flow.Flow
 
 /** Adds the feed and saved-post entries owned by the posts feature. */
@@ -37,7 +43,7 @@ fun postsNavigationEntryContributor(
   newestPosts: Flow<PagingData<UIPost>>,
   hottestListState: LazyListState,
   newestListState: LazyListState,
-  savedPosts: ImmutableMap<String, List<UIPost>>,
+  savedPostsByMonth: Flow<ImmutableMap<String, List<UIPost>>>,
   savedListState: LazyListState,
   postActions: PostActions,
   filteredTags: ImmutableSet<String>,
@@ -48,8 +54,10 @@ fun postsNavigationEntryContributor(
     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { Placeholder() })
   ) {
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Hottest) {
+      val sourceItems = hottestPosts.collectAsLazyPagingItems()
       NetworkPosts(
-        lazyPagingItems = hottestPosts.collectAsLazyPagingItems(),
+        lazyPagingItems = collectFilteredPosts(hottestPosts, sourceItems, filteredTags),
+        sourcePagingItems = sourceItems,
         listState = hottestListState,
         postActions = postActions,
         contentPadding = contentPadding,
@@ -62,8 +70,10 @@ fun postsNavigationEntryContributor(
     metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { Placeholder() })
   ) {
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Newest) {
+      val sourceItems = newestPosts.collectAsLazyPagingItems()
       NetworkPosts(
-        lazyPagingItems = newestPosts.collectAsLazyPagingItems(),
+        lazyPagingItems = collectFilteredPosts(newestPosts, sourceItems, filteredTags),
+        sourcePagingItems = sourceItems,
         listState = newestListState,
         postActions = postActions,
         contentPadding = contentPadding,
@@ -73,6 +83,7 @@ fun postsNavigationEntryContributor(
     }
   }
   entry<Saved>(metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { Placeholder() })) {
+    val savedPosts by savedPostsByMonth.collectAsStateWithLifecycle(persistentMapOf())
     CompositionLocalProvider(LocalPostSharedTransitionFeed provides Saved) {
       DatabasePosts(
         items = savedPosts,
@@ -83,6 +94,17 @@ fun postsNavigationEntryContributor(
       )
     }
   }
+}
+
+@Composable
+private fun collectFilteredPosts(
+  posts: Flow<PagingData<UIPost>>,
+  sourceItems: LazyPagingItems<UIPost>,
+  filteredTags: ImmutableSet<String>,
+): LazyPagingItems<UIPost> {
+  if (filteredTags.isEmpty()) return sourceItems
+  val filtered = remember(posts, filteredTags) { posts.filterBlockedPosts(filteredTags) }
+  return filtered.collectAsLazyPagingItems()
 }
 
 @Composable

@@ -53,6 +53,7 @@ class WideFeedGutterScrollTest {
           listState = rememberLazyListState()
           NetworkPosts(
             lazyPagingItems = lazyPagingItems,
+            sourcePagingItems = lazyPagingItems,
             listState = listState,
             postActions = TEST_POST_ACTIONS,
             contentPadding = PaddingValues(),

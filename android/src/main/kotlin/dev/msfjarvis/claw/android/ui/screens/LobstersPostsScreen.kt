@@ -119,7 +119,6 @@ import io.sentry.compose.navigation3.SentryNavEffect
 import io.sentry.compose.navigation3.SentryNavOptions
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
@@ -164,7 +163,7 @@ fun LobstersPostsScreen(
   val coroutineScope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
 
-  val savedPosts by postsViewModel.savedPostsByMonth.collectAsStateWithLifecycle(persistentMapOf())
+  val savedPostsCount by postsViewModel.savedPostsCount.collectAsStateWithLifecycle(0L)
   val isZenModeEnabled by settingsViewModel.isZenModeEnabled.collectAsStateWithLifecycle(false)
 
   val filteredTags by tagFilterViewModel.filteredTags.collectAsStateWithLifecycle(persistentSetOf())
@@ -265,7 +264,7 @@ fun LobstersPostsScreen(
         coroutineScope.launch { newestListState.animateScrollToItem(index = 0) }
       },
       NavigationItem(AppDestinations.SAVED) {
-        coroutineScope.launch { if (savedPosts.isNotEmpty()) savedListState.scrollToItem(0) }
+        coroutineScope.launch { if (savedPostsCount > 0) savedListState.scrollToItem(0) }
       },
     )
   // endregion
@@ -413,6 +412,7 @@ fun LobstersPostsScreen(
           ) { listModifier ->
             NetworkPosts(
               lazyPagingItems = searchResults,
+              sourcePagingItems = searchResults,
               listState = searchResultsListState,
               postActions = postActions,
               filteredTags = filteredTags,
@@ -472,7 +472,7 @@ fun LobstersPostsScreen(
                 newestPosts = postsViewModel.newestPosts,
                 hottestListState = hottestListState,
                 newestListState = newestListState,
-                savedPosts = savedPosts,
+                savedPostsByMonth = postsViewModel.savedPostsByMonth,
                 savedListState = savedListState,
                 postActions = postActions,
                 filteredTags = filteredTags,

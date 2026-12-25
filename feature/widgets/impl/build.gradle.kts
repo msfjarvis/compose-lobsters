@@ -16,6 +16,7 @@ plugins {
 
 android {
   namespace = "dev.msfjarvis.claw.feature.widgets.impl"
+  defaultConfig.consumerProguardFiles("consumer-rules.pro")
   androidResources.enable = true
   buildFeatures.buildConfig = true
 }

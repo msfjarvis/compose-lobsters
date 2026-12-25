@@ -10,6 +10,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceComposable
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -27,6 +29,9 @@ import kotlinx.collections.immutable.toImmutableList
 class HottestPostsWidget : GlanceAppWidget() {
 
   override val sizeMode: SizeMode = SizeMode.Exact
+
+  override val previewSizeMode =
+    SizeMode.Responsive(setOf(DpSize(256.dp, 185.dp), DpSize(360.dp, 340.dp)))
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     val dependencies = widgetDependencies(context)

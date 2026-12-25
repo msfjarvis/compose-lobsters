@@ -64,7 +64,7 @@ internal fun HottestPostsHeroSpotlightContent(
 ) {
   val context = LocalContext.current
   val size = LocalSize.current
-  val isCompactWidth = size.width < 260.dp
+  val isCompactWidth = size.width < 240.dp
   val showTitleBar = size.height >= 160.dp
   val openFeedAction = feedDeeplinkAction(WidgetFeedKind.Hottest, actionsEnabled)
 
@@ -161,7 +161,7 @@ internal fun SavedPostsTonalCardsContent(
 ) {
   val context = LocalContext.current
   val size = LocalSize.current
-  val isCompactWidth = size.width < 260.dp
+  val isCompactWidth = size.width < 240.dp
   val showTitleBar = size.height >= 160.dp
   val openFeedAction = feedDeeplinkAction(WidgetFeedKind.Saved, actionsEnabled)
 

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Redesigned home screen widgets
 - Progress indicators gained whimsy
 - Wide tablets now use three panes when applicable
 - Misc performance improvements across multiple UI components

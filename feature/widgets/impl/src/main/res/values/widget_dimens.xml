@@ -1,0 +1,12 @@
+<!--
+ ~ Copyright © Harsh Shandilya.
+ ~ Use of this source code is governed by an MIT-style
+ ~ license that can be found in the LICENSE file or at
+ ~ https://opensource.org/licenses/MIT.
+ -->
+<resources>
+  <dimen name="widget_min_width">256dp</dimen>
+  <dimen name="widget_min_height">185dp</dimen>
+  <dimen name="widget_min_resize_width">245dp</dimen>
+  <dimen name="widget_min_resize_height">115dp</dimen>
+</resources>

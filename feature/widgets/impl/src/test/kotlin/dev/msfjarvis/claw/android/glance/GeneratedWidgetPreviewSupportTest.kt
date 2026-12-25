@@ -7,6 +7,7 @@
 package dev.msfjarvis.claw.android.glance
 
 import com.google.common.truth.Truth.assertThat
+import dev.msfjarvis.claw.android.work.GeneratedWidgetPreviewUpdateWorker
 import org.junit.jupiter.api.Test
 
 class GeneratedWidgetPreviewSupportTest {
@@ -23,5 +24,11 @@ class GeneratedWidgetPreviewSupportTest {
   @Test
   fun `generated widget preview registration is deferred`() {
     assertThat(generatedWidgetPreviewDelayMinutes()).isGreaterThan(0)
+  }
+
+  @Test
+  fun `generated widget preview worker updates both hottest and saved widgets`() {
+    assertThat(GeneratedWidgetPreviewUpdateWorker.previewReceivers())
+      .containsExactly(HottestPostsWidgetReceiver::class, SavedPostsWidgetReceiver::class)
   }
 }

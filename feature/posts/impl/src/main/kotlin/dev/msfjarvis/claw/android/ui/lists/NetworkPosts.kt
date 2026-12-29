@@ -107,6 +107,10 @@ fun NetworkPosts(
       )
     },
   ) {
+    // Measuring an empty list resets the retained scroll position while filtered pages reload.
+    if (lazyPagingItems.itemCount == 0 && refreshLoadState is LoadState.Loading) {
+      return@PullToRefreshBox
+    }
     if (lazyPagingItems.itemCount == 0 && refreshLoadState is LoadState.Error) {
       Box(
         contentAlignment = Alignment.Center,

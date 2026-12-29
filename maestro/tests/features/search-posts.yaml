@@ -5,11 +5,33 @@ tags:
 ---
 - runFlow: ../helpers/launch-app.yaml
 - tapOn: "Search posts"
+# Gboard can take focus on first use on stylus-enabled emulators.
 - extendedWaitUntil:
-    visible: "Search"
+    visible: "Try out your stylus|Close search"
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Try out your stylus"
+    commands:
+      - tapOn: "Cancel"
+- extendedWaitUntil:
+    visible: "Close search"
     timeout: 5000
 - inputText: "rust"
 - extendedWaitUntil:
     visible: "rust"
     timeout: 5000
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Verify browser|Open comments"
+    timeout: 10000
+- runFlow:
+    when:
+      visible: "Verify browser"
+    commands:
+      - tapOn: "Verify browser"
+- extendedWaitUntil:
+    visible: "Open comments"
+    timeout: 20000
 - scroll
+- assertVisible: "Open comments"

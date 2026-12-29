@@ -1,40 +1,37 @@
-appId: dev.msfjarvis.claw.android.debug
+appId: dev.msfjarvis.claw.android
 ---
-- launchApp
-- extendedWaitUntil:
-    visible:
-      id: "comments_button"
-    timeout: 5000
-- assertVisible:
-    id: "comment_badge"
-    index: 0
-- assertVisible:
-    id: "comments_button"
-    index: 1
-- assertVisible:
-    id: "comment_badge"
-    index: 1
-- assertVisible:
-    id: "comments_button"
-    index: 2
-- assertVisible:
-    id: "comment_badge"
-    index: 2
-- assertVisible:
-    id: "comments_button"
-    index: 3
-- assertVisible:
-    id: "comment_badge"
-    index: 3
-- assertVisible:
-    id: "comments_button"
-    index: 4
-- assertVisible:
-    id: "comment_badge"
-    index: 4
-- assertVisible:
-    id: "comments_button"
-    index: 5
-- assertVisible:
-    id: "comment_badge"
-    index: 5
+- runFlow: ../helpers/launch-app.yaml
+# Check six posts, including zero counts, without requiring six cards on screen.
+- repeat:
+    times: 2
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "comments_button"
+            index: 2
+          timeout: 5000
+      - assertVisible:
+          id: "comments_button"
+          index: 0
+          containsDescendants:
+            - id: "comment_badge"
+              containsChild:
+                id: "comment_count"
+                text: "([0-9]{1,2}|∞)"
+      - assertVisible:
+          id: "comments_button"
+          index: 1
+          containsDescendants:
+            - id: "comment_badge"
+              containsChild:
+                id: "comment_count"
+                text: "([0-9]{1,2}|∞)"
+      - assertVisible:
+          id: "comments_button"
+          index: 2
+          containsDescendants:
+            - id: "comment_badge"
+              containsChild:
+                id: "comment_count"
+                text: "([0-9]{1,2}|∞)"
+      - scroll
